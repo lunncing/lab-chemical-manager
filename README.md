@@ -2,7 +2,7 @@
 
 面向实验室局域网的药品库存、代入库、采购审批、采购执行、消息与审计系统。一个 Node.js 进程同时提供 Express API、Socket.IO 实时更新和 React 用户端，数据保存在本机 SQLite。
 
-当前候选版本：**V1.10.0**（尚未发布）
+当前发布版本：**V1.10.0**（GitHub `main`、`v1.10.0` tag 与 Release 已回读核验一致）
 
 ## 主要功能
 
@@ -233,9 +233,9 @@ npm run build
 npm run acceptance
 ```
 
-V1.10 候选验证结果：60 个测试文件、257/257 自动测试、TypeScript 检查、生产构建与完整 acceptance 均通过（83 条审计记录）；新增与受影响的定向测试为 9 个文件、69 个用例。性能基准通过：health/audit/purchases p95 为 16.39/16.60/18.31 ms，RSS 93.53 MB，20 并发请求无错误。生产包含“撤销原因（必填）”，原生 prompt/confirm 调用为 0，git diff --check 已执行，但原始 RED 输出及其检查回显自带行尾空格，因此证据文档未通过空白检查；为满足原样保存输出的要求，未删除这些空格。验证仅使用内存或临时数据库和临时端口；性能数据只代表当前机器回归结果。本次未提交、未推送、未打标签，也不代表独立审查结论。详见 [V1.10 发布说明](docs/RELEASE_NOTES_V1_10.md) 与 [TDD 证据](docs/TDD_EVIDENCE.md)。
+V1.10.0 当前验证结果：61 个测试文件、267/267 自动测试、TypeScript 检查、生产构建、完整 acceptance（83 条审计记录）、性能基准、生产包守卫和 `git diff --check` 均通过。本轮由 Codex 在独立 worktree 实现，Hermes 独立复现两轮 RED、执行全部验证、真实 HTTP 候选验收与发布；DSH（trace 实测 `deepseek-official/deepseek-v4-flash`）完整读取 14 个变更文件、核验工作树未变并逐条给出 `file:line` 引用，结论 `PASS`。性能数字来自当前开发机，只作为回归基线，不代表目标服务器等效结果。候选与验收仅使用内存或临时数据库和临时端口，未访问远程真实数据库。详见 [V1.10 发布说明](docs/RELEASE_NOTES_V1_10.md) 与 [TDD 证据](docs/TDD_EVIDENCE.md)。
 
-V1.10 第二轮补充：邀请码支持点击代码复制，Clipboard API 缺失或拒绝时自动回退，失败时提示手动选择；定向 14/14、完整 267/267 测试及 lint/build/acceptance/性能/生产包检查通过，七处历史证据行尾空格已规范化，git diff --check 通过，取代上文第一轮空白检查结果。真实明文 HTTP LAN 复制粘贴验收仍由协调者执行。
+V1.10.0 验收补充：邀请码复制的明文 HTTP 局域网端到端验收由用户在被评审的候选实例上执行并确认通过（localhost 属于安全上下文，不能替代该验收）；七处历史证据行尾空格已规范化，第一轮的空白检查未通过状态已由第二轮 `git diff --check` 通过取代。
 
 ## 目录
 
