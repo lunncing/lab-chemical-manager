@@ -2,7 +2,7 @@
 
 面向实验室局域网的药品库存、代入库、采购审批、采购执行、消息与审计系统。一个 Node.js 进程同时提供 Express API、Socket.IO 实时更新和 React 用户端，数据保存在本机 SQLite。
 
-当前发布版本：**V1.10.0**（GitHub `main`、`v1.10.0` tag 与 Release 已回读核验一致）
+当前发布版本：**V1.10.2**（版本身份统一与防漂移守卫；无功能与数据库变更）
 
 ## 主要功能
 
@@ -60,8 +60,10 @@ http://<服务器IPv4地址>:3000
 从 GitHub Releases 下载：
 
 ```text
-lab-chemical-manager-v1.9.0-windows-deploy.zip
+lab-chemical-manager-v1.10.2-windows-deploy.zip
 ```
+
+版本号以 [Releases](../../releases) 页面最新为准。
 
 解压后在 PowerShell 中执行：
 
