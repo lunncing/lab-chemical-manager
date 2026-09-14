@@ -7,7 +7,10 @@ import type { Purchase } from './types.js';
 const optionalText = (value: string) => value.trim() || undefined;
 const messageOf = (error: unknown) => error instanceof ApiError || error instanceof Error ? error.message : '操作失败，请重试';
 
-export function purchaseActionValueError(action: PurchaseAction, value: string): string {
+export function withdrawReasonRequired(purchase: Purchase): boolean { return purchase.status === 'approved'; }
+
+export function purchaseActionValueError(action: PurchaseAction, value: string, purchase?: Purchase): string {
+  if (action === 'withdraw' && purchase && withdrawReasonRequired(purchase) && !value.trim()) return '撤销原因不能为空';
   if (action === 'edit' && !value.trim()) return '用途说明不能为空';
   if (action === 'deferred' && !value.trim()) return '推迟说明不能为空';
   if (action === 'rejected' && !value.trim()) return '驳回说明不能为空';
@@ -15,14 +18,15 @@ export function purchaseActionValueError(action: PurchaseAction, value: string):
 }
 
 export async function submitPurchaseAction(purchase: Purchase, action: PurchaseAction, value: string): Promise<void> {
-  const validationError = purchaseActionValueError(action, value);
+  const validationError = purchaseActionValueError(action, value, purchase);
   if (validationError) throw new Error(validationError);
   if (action === 'edit') {
     await api(`/purchases/${purchase.id}`, { method: 'PATCH', body: JSON.stringify({ purpose: value.trim(), version: purchase.version }) });
     return;
   }
   if (action === 'withdraw' || action === 'purchased') {
-    await api(`/purchases/${purchase.id}/${action}`, { method: 'POST', body: JSON.stringify({ version: purchase.version }) });
+    const comment = action === 'withdraw' ? optionalText(value) : undefined;
+    await api(`/purchases/${purchase.id}/${action}`, { method: 'POST', body: JSON.stringify({ version: purchase.version, ...(comment ? { comment } : {}) }) });
     return;
   }
   const comment = optionalText(value);
@@ -40,7 +44,8 @@ const dialogText: Record<PurchaseAction, { title: string; description: string; c
   purchased: { title: '确认已采购', description: '确认采购已完成后，该药品会从待采购任务中移除。', confirm: '确认已采购' },
 };
 
-function ActionField({ action, value, onChange }: { action: PurchaseAction; value: string; onChange: (value: string) => void }) {
+function ActionField({ action, value, onChange, purchase }: { action: PurchaseAction; value: string; onChange: (value: string) => void; purchase: Purchase }) {
+  if (action === 'withdraw' && withdrawReasonRequired(purchase)) return <label>撤销原因（必填）<textarea value={value} onChange={(event) => onChange(event.target.value)} maxLength={500} rows={3} autoFocus required /></label>;
   if (action === 'withdraw' || action === 'purchased') return null;
   const labels: Partial<Record<PurchaseAction, string>> = {
     edit: '用途说明（必填）', approved: '审批意见（可选）', deferred: '推迟说明（必填）', rejected: '驳回说明（必填）',
@@ -55,7 +60,7 @@ export function PurchaseActionDialog({ purchase, action, onClose, onDone }: {
   const [value, setValue] = useState(action === 'edit' ? purchase.purpose : '');
   const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const text = dialogText[action];
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const validationError = purchaseActionValueError(action, value);
+    event.preventDefault(); const validationError = purchaseActionValueError(action, value, purchase);
     if (validationError) { setError(validationError); return; }
     setBusy(true); setError('');
     try { await submitPurchaseAction(purchase, action, value); setBusy(false); onDone(); }
@@ -63,7 +68,7 @@ export function PurchaseActionDialog({ purchase, action, onClose, onDone }: {
   }
   return <ActionDialog
     title={text.title}
-    description={text.description}
+    description={action === 'withdraw' && withdrawReasonRequired(purchase) ? '该申请已通过审批，撤销后会退出采购流程并通知采购人与申请人；请填写撤销原因。' : text.description}
     confirmLabel={text.confirm}
     danger={action === 'withdraw' || action === 'rejected'}
     busy={busy}
@@ -72,6 +77,6 @@ export function PurchaseActionDialog({ purchase, action, onClose, onDone }: {
     onSubmit={submit}
   >
     <dl className="details"><dt>药品</dt><dd><strong>{purchase.chemicalName}</strong><small>{purchase.specification}</small></dd><dt>申请人</dt><dd>{purchase.applicant.displayName}</dd><dt>申请类型</dt><dd>{purchase.requestType === 'urgent' ? '加急' : '普通'}</dd><dt>危险品</dt><dd>{purchase.hazardous ? '是' : '否'}</dd></dl>
-    <ActionField action={action} value={value} onChange={setValue} />
+    <ActionField action={action} value={value} onChange={setValue} purchase={purchase} />
   </ActionDialog>;
 }

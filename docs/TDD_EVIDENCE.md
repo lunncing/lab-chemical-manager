@@ -2648,3 +2648,2380 @@ HEAD: 62bf2e35232271d10394b950334ec2d33cb685d6
 ```
 
 测试、acceptance 和 benchmark 仅使用内存或系统临时目录数据库以及系统分配端口，均在退出时关闭并清理；没有启动、占用或访问端口 3000，没有访问或修改持久/远程数据库。全程单 writer；未 commit，未 push。
+
+### V1.10 RED
+
+Command (TEMP/TMP=.tmp; NO_COLOR=1):
+
+```text
+npx vitest run server/test/purchase-approved-withdraw.test.ts server/test/purchases.test.ts server/test/purchased.test.ts server/test/purchase-tasks.test.ts server/test/purchase-weekly-api.test.ts server/test/purchase-archive-membership.test.ts client/src/purchase-approved-withdraw-ui.test.tsx client/src/purchase-tasks-ui.test.tsx client/src/purchase-action-dialog.test.tsx
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+
+ RUN  v3.2.7 D:/hermes/worktrees/lab-chemical-manager-v1-10-approved-withdraw
+
+ ✓ client/src/purchase-action-dialog.test.tsx (4 tests) 27ms
+ ❯ client/src/purchase-approved-withdraw-ui.test.tsx (19 tests | 19 failed) 44ms
+   × approved withdrawal UI spec 2 > member:false:false exact helper and rendering capabilities 7ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > member:false:true exact helper and rendering capabilities 1ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > member:true:false exact helper and rendering capabilities 0ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > member:true:true exact helper and rendering capabilities 0ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > normal_admin:false:false exact helper and rendering capabilities 0ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > normal_admin:false:true exact helper and rendering capabilities 0ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > normal_admin:true:false exact helper and rendering capabilities 0ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > normal_admin:true:true exact helper and rendering capabilities 0ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > hazardous_buyer:false:false exact helper and rendering capabilities 0ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > hazardous_buyer:false:true exact helper and rendering capabilities 0ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > hazardous_buyer:true:false exact helper and rendering capabilities 0ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > hazardous_buyer:true:true exact helper and rendering capabilities 0ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > super_admin:false:false exact helper and rendering capabilities 0ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > super_admin:false:true exact helper and rendering capabilities 0ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > super_admin:true:false exact helper and rendering capabilities 1ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > super_admin:true:true exact helper and rendering capabilities 1ms
+     → (0 , canWithdrawApprovedPurchase) is not a function
+   × approved withdrawal UI spec 2 > only approved state gains withdrawal; legacy own actions remain edit/withdraw 9ms
+     → expected [ 'purchased' ] to deeply equal [ 'purchased', 'withdraw' ]
+   × approved withdrawal UI spec 2 > requires the exact reason field and description only for approved withdrawal 11ms
+     → (0 , withdrawReasonRequired) is not a function
+   × approved withdrawal UI spec 2 > validates before sending and trims reason; pending/purchased retain version-only bodies 9ms
+     → promise resolved "undefined" instead of rejecting
+ ❯ client/src/purchase-tasks-ui.test.tsx (6 tests | 2 failed) 62ms
+   ✓ purchase task UI > renders explicit server-derived approval and procurement reminders 8ms
+   ✓ purchase task UI > matches purchased affordances to hazardous and nonhazardous role permissions 1ms
+   × purchase task UI > maps each view to an exact operation capability set 11ms
+     → expected [ 'purchased' ] to deeply equal [ 'purchased', 'withdraw' ]
+   × purchase task UI > omits the operation column for all/catalog and renders only mode-specific actions elsewhere 32ms
+     → expected '<div class="table-wrap"><table><thead…' to contain '撤销'
+   ✓ purchase task UI > shows a Chinese submission date after applicant in every table mode and safely handles invalid values 8ms
+   ✓ purchase task UI > renders the purchase-type filter only for procurement tasks 1ms
+ ✓ server/test/purchases.test.ts (2 tests) 961ms
+   ✓ purchase request state machine > lets normal admins decide normal requests while enforcing comments and optimistic versions  438ms
+   ✓ purchase request state machine > restricts urgent approval to super admins and owner-only editing/withdrawal  522ms
+ ✓ server/test/purchase-archive-membership.test.ts (2 tests) 1029ms
+   ✓ approval-time weekly archive membership > archives only approved normal nonhazardous requests using their successful decision time  684ms
+   ✓ approval-time weekly archive membership > rolls back approval, audit, and notifications when archive insertion fails  343ms
+ ✓ server/test/purchased.test.ts (2 tests) 1274ms
+   ✓ approved to purchased transition > enforces hazardous/nonhazardous roles, approved state, and optimistic versions  759ms
+   ✓ approved to purchased transition > routes approval tasks, broadcasts completion, notifies the applicant, audits it, and removes it only from active queues  514ms
+ ✓ server/test/purchase-weekly-api.test.ts (4 tests) 1454ms
+   ✓ weekly normal purchase catalog APIs > always returns an empty current week and permits only normal/super admins  504ms
+   ✓ weekly normal purchase catalog APIs > serves current or specified archived membership, retaining purchased and excluding urgent/hazardous rows  367ms
+   ✓ weekly normal purchase catalog APIs > rejects non-Mondays, impossible/loose dates, and repeated week queries with a Chinese 400  306ms
+ ✓ server/test/purchase-tasks.test.ts (2 tests) 1499ms
+   ✓ role-specific purchase task queues > derives approval and procurement summaries from server-side role queries  852ms
+   ✓ role-specific purchase task queues > filters procurement tasks by a strictly validated bound request type  646ms
+ ❯ server/test/purchase-approved-withdraw.test.ts (28 tests | 23 failed) 13198ms
+   × approved withdrawal specification 1 and 3.1 > applicant can withdraw own approved purchase, hazardous=false 608ms
+     → expected 400 to be 200 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > applicant can withdraw own approved purchase, hazardous=true 488ms
+     → expected 400 to be 200 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {} 452ms
+     → expected 409 to be 400 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {"comment":""} 461ms
+     → expected '{"error":{"code":"VALIDATION_ERROR","…' to contain '撤销已通过的申请必须填写原因'
+   × approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {"comment":" \n "} 466ms
+     → expected '{"error":{"code":"VALIDATION_ERROR","…' to contain '撤销已通过的申请必须填写原因'
+   × approved withdrawal specification 1 and 3.1 > validates trimmed maximum length and strict schema 518ms
+     → expected 400 to be 200 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > member-b hazardous=false => 403 453ms
+     → expected 400 to be 403 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > member-b hazardous=true => 403 455ms
+     → expected 400 to be 403 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > admin hazardous=false => 200 454ms
+     → expected 400 to be 200 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > admin hazardous=true => 403 438ms
+     → expected 400 to be 403 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > hazard hazardous=false => 403 450ms
+     → expected 400 to be 403 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > hazard hazardous=true => 200 439ms
+     → expected 400 to be 200 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > teacher hazardous=false => 200 452ms
+     → expected 400 to be 200 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > teacher hazardous=true => 200 452ms
+     → expected 400 to be 200 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > terminal purchased returns conflict for owner and other actors 454ms
+     → expected 400 to be 409 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > terminal rejected returns conflict for owner and other actors 437ms
+     → expected 400 to be 409 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > terminal withdrawn returns conflict for owner and other actors 441ms
+     → expected 400 to be 409 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > rejects stale version without audit or notifications 464ms
+     → expected 400 to be 409 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > excludes disabled preferences, inactive recipients and self even when owner is a buyer: false 466ms
+     → expected 400 to be 200 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > excludes disabled preferences, inactive recipients and self even when owner is a buyer: true 454ms
+     → expected 400 to be 200 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: false normal 485ms
+     → expected 400 to be 200 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: false urgent 472ms
+     → expected 400 to be 200 // Object.is equality
+   × approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: true normal 463ms
+     → expected 400 to be 200 // Object.is equality
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy pending_normal permission, no reason, audit and notifications  498ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy pending_super permission, no reason, audit and notifications  493ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy pending_hazardous permission, no reason, audit and notifications  483ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy deferred permission, no reason, audit and notifications  504ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy deferred_hazardous permission, no reason, audit and notifications  496ms
+
+ Test Files  3 failed | 6 passed (9)
+      Tests  44 failed | 25 passed (69)
+   Start at  11:36:18
+   Duration  14.37s (transform 633ms, setup 0ms, collect 3.81s, tests 19.55s, environment 1ms, prepare 875ms)
+
+(node:27808) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35528) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18028) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25864) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28716) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33412) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/test/purchase-archive-membership.test.ts > approval-time weekly archive membership > rolls back approval, audit, and notifications when archive insertion fails
+Error: archive failed
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\purchases.ts:251:118
+    at transaction (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\database.ts:177:19)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\purchases.ts:244:23
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\http.ts:18:79
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at next (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:117:3)
+    at handle (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:435:11)
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:295:15 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 44 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > member:false:false exact helper and rendering capabilities
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > member:false:true exact helper and rendering capabilities
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > member:true:false exact helper and rendering capabilities
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > member:true:true exact helper and rendering capabilities
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > normal_admin:false:false exact helper and rendering capabilities
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > normal_admin:false:true exact helper and rendering capabilities
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > normal_admin:true:false exact helper and rendering capabilities
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > normal_admin:true:true exact helper and rendering capabilities
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > hazardous_buyer:false:false exact helper and rendering capabilities
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > hazardous_buyer:false:true exact helper and rendering capabilities
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > hazardous_buyer:true:false exact helper and rendering capabilities
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > hazardous_buyer:true:true exact helper and rendering capabilities
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > super_admin:false:false exact helper and rendering capabilities
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > super_admin:false:true exact helper and rendering capabilities
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > super_admin:true:false exact helper and rendering capabilities
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > super_admin:true:true exact helper and rendering capabilities
+TypeError: (0 , canWithdrawApprovedPurchase) is not a function
+ ❯ client/src/purchase-approved-withdraw-ui.test.tsx:18:14
+     16|       const item = { ...purchase, hazardous }; const userId = own ? 4 …
+     17|       const allowed = own || buyers[hazardous ? 'hazardous' : 'normal'…
+     18|       expect(canWithdrawApprovedPurchase(role, item, userId)).toBe(all…
+       |              ^
+     19|       expect(actions(render('mine', role, userId, item))).toEqual(own …
+     20|       expect(actions(render('procurement', role, userId, item))).toEqu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/44]⎯
+
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > only approved state gains withdrawal; legacy own actions remain edit/withdraw
+AssertionError: expected [ 'purchased' ] to deeply equal [ 'purchased', 'withdraw' ]
+
+- Expected
++ Received
+
+  [
+    "purchased",
+-   "withdraw",
+  ]
+
+ ❯ client/src/purchase-approved-withdraw-ui.test.tsx:27:54
+     25|   }
+     26|   it('only approved state gains withdrawal; legacy own actions remain …
+     27|     expect(purchaseTableCapabilities('procurement')).toEqual(['purchas…
+       |                                                      ^
+     28|     for (const status of ['pending_normal', 'pending_super', 'pending_…
+     29|       const item = { ...purchase, status };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/44]⎯
+
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > requires the exact reason field and description only for approved withdrawal
+TypeError: (0 , withdrawReasonRequired) is not a function
+ ❯ client/src/purchase-approved-withdraw-ui.test.tsx:39:12
+     37|   it('requires the exact reason field and description only for approve…
+     38|     const html = renderToStaticMarkup(<PurchaseActionDialog purchase={…
+     39|     expect(withdrawReasonRequired(purchase)).toBe(true);
+       |            ^
+     40|     for (const value of ['', '  ']) expect(purchaseActionValueError('w…
+     41|     expect(purchaseActionValueError('withdraw', '理由', purchase)).toBe(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/44]⎯
+
+ FAIL  client/src/purchase-approved-withdraw-ui.test.tsx > approved withdrawal UI spec 2 > validates before sending and trims reason; pending/purchased retain version-only bodies
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ client/src/purchase-approved-withdraw-ui.test.tsx:52:65
+     50|   it('validates before sending and trims reason; pending/purchased ret…
+     51|     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation…
+     52|     await expect(submitPurchaseAction(purchase, 'withdraw', ' ')).reje…
+       |                                                                 ^
+     53|     await submitPurchaseAction(purchase, 'withdraw', '  不再需要  ');
+     54|     await submitPurchaseAction({ ...purchase, status: 'pending_normal'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/44]⎯
+
+ FAIL  client/src/purchase-tasks-ui.test.tsx > purchase task UI > maps each view to an exact operation capability set
+AssertionError: expected [ 'purchased' ] to deeply equal [ 'purchased', 'withdraw' ]
+
+- Expected
++ Received
+
+  [
+    "purchased",
+-   "withdraw",
+  ]
+
+ ❯ client/src/purchase-tasks-ui.test.tsx:36:54
+     34|     expect(purchaseTableCapabilities('mine')).toEqual(['edit', 'withdr…
+     35|     expect(purchaseTableCapabilities('approvals')).toEqual(['approved'…
+     36|     expect(purchaseTableCapabilities('procurement')).toEqual(['purchas…
+       |                                                      ^
+     37|   });
+     38|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/44]⎯
+
+ FAIL  client/src/purchase-tasks-ui.test.tsx > purchase task UI > omits the operation column for all/catalog and renders only mode-specific actions elsewhere
+AssertionError: expected '<div class="table-wrap"><table><thead…' to contain '撤销'
+
+Expected: "撤销"
+Received: "<div class="table-wrap"><table><thead><tr><th>药品</th><th>申请人</th><th>提交日期</th><th>类型</th><th>状态</th><th>用途 / 意见</th><th>操作</th></tr></thead><tbody><tr><td><strong>乙腈</strong><small>HPLC 4L</small></td><td>成员甲</td><td>2026/8/30 16:00</td><td>普通</td><td><span class="badge status-approved">已通过</span></td><td>流动相</td><td><div class="row-actions"><button type="button" class="approve">已采购</button></div></td></tr></tbody></table></div>"
+
+ ❯ client/src/purchase-tasks-ui.test.tsx:59:128
+     57|     const procurement = render('procurement', approvedPurchase);
+     58|     expect(procurement).toContain('已采购');
+     59|     expect(procurement).not.toMatch(/<button[^>]*>通过<\/button>/); expe…
+       |                                                                                                                                ^
+     60|     const memberProcurement = renderToStaticMarkup(<PurchaseTable purc…
+     61|     expect(memberProcurement).not.toContain('撤销');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/44]⎯
+
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > applicant can withdraw own approved purchase, hazardous=false
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > applicant can withdraw own approved purchase, hazardous=true
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ server/test/purchase-approved-withdraw.test.ts:33:29
+     31|   it.each([false, true])('applicant can withdraw own approved purchase…
+     32|     const p = await approved(hazardous); const response = await withdr…
+     33|     expect(response.status).toBe(200); const result = (await response.…
+       |                             ^
+     34|     expect(result).toMatchObject({ status: 'withdrawn', version: p.ver…
+     35|     expect(result.withdrawnAt).toEqual(expect.any(String)); expect(Num…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/44]⎯
+
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {}
+AssertionError: expected 409 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 409
+
+ ❯ server/test/purchase-approved-withdraw.test.ts:47:29
+     45|   it.each([{}, { comment: '' }, { comment: ' \n ' }])('rejects missing…
+     46|     const p = await approved(); const response = await post('member-a'…
+     47|     expect(response.status).toBe(400); expect(await response.text()).t…
+       |                             ^
+     48|     expect((await get('')).purchases.find((item: { id: number }) => it…
+     49|     expect(audits(p.id)).toEqual([]); expect(notifications(p.id)).toEq…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/44]⎯
+
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {"comment":""}
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {"comment":" \n "}
+AssertionError: expected '{"error":{"code":"VALIDATION_ERROR","…' to contain '撤销已通过的申请必须填写原因'
+
+Expected: "撤销已通过的申请必须填写原因"
+Received: "{"error":{"code":"VALIDATION_ERROR","message":"Unrecognized key: \"comment\""}}"
+
+ ❯ server/test/purchase-approved-withdraw.test.ts:47:70
+     45|   it.each([{}, { comment: '' }, { comment: ' \n ' }])('rejects missing…
+     46|     const p = await approved(); const response = await post('member-a'…
+     47|     expect(response.status).toBe(400); expect(await response.text()).t…
+       |                                                                      ^
+     48|     expect((await get('')).purchases.find((item: { id: number }) => it…
+     49|     expect(audits(p.id)).toEqual([]); expect(notifications(p.id)).toEq…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/44]⎯
+
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > validates trimmed maximum length and strict schema
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ server/test/purchase-approved-withdraw.test.ts:57:76
+     55|       expect((await post('member-a', `/${p.id}/withdraw`, { version: p…
+     56|     }
+     57|     expect((await withdraw('member-a', p, ` ${'字'.repeat(500)} `)).sta…
+       |                                                                            ^
+     58|   });
+     59|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/44]⎯
+
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > member-b hazardous=false => 403
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > member-b hazardous=true => 403
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > admin hazardous=true => 403
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > hazard hazardous=false => 403
+AssertionError: expected 400 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 400
+
+ ❯ server/test/purchase-approved-withdraw.test.ts:62:109
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/44]⎯
+
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > admin hazardous=false => 200
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > hazard hazardous=true => 200
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > teacher hazardous=false => 200
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > teacher hazardous=true => 200
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ server/test/purchase-approved-withdraw.test.ts:62:109
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/44]⎯
+
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > terminal purchased returns conflict for owner and other actors
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > terminal rejected returns conflict for owner and other actors
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > terminal withdrawn returns conflict for owner and other actors
+AssertionError: expected 400 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 400
+
+ ❯ server/test/purchase-approved-withdraw.test.ts:73:131
+     71|   it.each(['purchased', 'rejected', 'withdrawn'] as const)('terminal %…
+     72|     const p = await approved(); ctx.system.db.prepare('UPDATE purchase…
+     73|     for (const actor of ['member-a', 'member-b', 'teacher']) { const r…
+       |                                                                                                                                   ^
+     74|     expect(audits(p.id)).toEqual([]); expect(notifications(p.id)).toEq…
+     75|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/44]⎯
+
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > rejects stale version without audit or notifications
+AssertionError: expected 400 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 400
+
+ ❯ server/test/purchase-approved-withdraw.test.ts:78:29
+     76|   it('rejects stale version without audit or notifications', async () …
+     77|     const p = await approved(); const response = await withdraw('membe…
+     78|     expect(response.status).toBe(409); expect(await response.text()).t…
+       |                             ^
+     79|     expect(audits(p.id)).toEqual([]); expect(notifications(p.id)).toEq…
+     80|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/44]⎯
+
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > excludes disabled preferences, inactive recipients and self even when owner is a buyer: false
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > excludes disabled preferences, inactive recipients and self even when owner is a buyer: true
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ server/test/purchase-approved-withdraw.test.ts:83:47
+     81|   it.each([false, true])('excludes disabled preferences, inactive reci…
+     82|     const owner = hazardous ? 'hazard' : 'admin'; const p = await appr…
+     83|     expect((await withdraw(owner, p)).status).toBe(200);
+       |                                               ^
+     84|     expect(notifications(p.id).map(row => row.username)).toEqual(['tea…
+     85|     for (const mode of ['preference', 'inactive']) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/44]⎯
+
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: false normal
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: false urgent
+ FAIL  server/test/purchase-approved-withdraw.test.ts > approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: true normal
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ server/test/purchase-approved-withdraw.test.ts:96:52
+     94|     const p = await approved(hazardous, requestType); const actor = ha…
+     95|     const before = await get('/tasks/summary', actor); const weeksBefo…
+     96|     expect((await withdraw('member-a', p)).status).toBe(200);
+       |                                                    ^
+     97|     expect((await get('/tasks/summary', actor)).procurementCount).toBe…
+     98|     for (const path of ['/tasks/procurement', '/catalog/urgent', '/cat…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/44]⎯
+
+
+```
+
+Exit code: 1
+
+### V1.10 GREEN
+
+Command (TEMP/TMP=.tmp; NO_COLOR=1):
+
+```text
+npx vitest run server/test/purchase-approved-withdraw.test.ts server/test/purchases.test.ts server/test/purchased.test.ts server/test/purchase-tasks.test.ts server/test/purchase-weekly-api.test.ts server/test/purchase-archive-membership.test.ts client/src/purchase-approved-withdraw-ui.test.tsx client/src/purchase-tasks-ui.test.tsx client/src/purchase-action-dialog.test.tsx
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+
+ RUN  v3.2.7 D:/hermes/worktrees/lab-chemical-manager-v1-10-approved-withdraw
+
+ ✓ client/src/purchase-action-dialog.test.tsx (4 tests) 17ms
+ ✓ client/src/purchase-tasks-ui.test.tsx (6 tests) 36ms
+ ✓ client/src/purchase-approved-withdraw-ui.test.tsx (19 tests) 104ms
+ ✓ server/test/purchases.test.ts (2 tests) 904ms
+   ✓ purchase request state machine > lets normal admins decide normal requests while enforcing comments and optimistic versions  418ms
+   ✓ purchase request state machine > restricts urgent approval to super admins and owner-only editing/withdrawal  485ms
+ ✓ server/test/purchase-archive-membership.test.ts (2 tests) 907ms
+   ✓ approval-time weekly archive membership > archives only approved normal nonhazardous requests using their successful decision time  591ms
+   ✓ approval-time weekly archive membership > rolls back approval, audit, and notifications when archive insertion fails  315ms
+ ✓ server/test/purchased.test.ts (2 tests) 1250ms
+   ✓ approved to purchased transition > enforces hazardous/nonhazardous roles, approved state, and optimistic versions  716ms
+   ✓ approved to purchased transition > routes approval tasks, broadcasts completion, notifies the applicant, audits it, and removes it only from active queues  533ms
+ ✓ server/test/purchase-weekly-api.test.ts (4 tests) 1405ms
+   ✓ weekly normal purchase catalog APIs > always returns an empty current week and permits only normal/super admins  513ms
+   ✓ weekly normal purchase catalog APIs > serves current or specified archived membership, retaining purchased and excluding urgent/hazardous rows  344ms
+ ✓ server/test/purchase-tasks.test.ts (2 tests) 1469ms
+   ✓ role-specific purchase task queues > derives approval and procurement summaries from server-side role queries  840ms
+   ✓ role-specific purchase task queues > filters procurement tasks by a strictly validated bound request type  628ms
+ ✓ server/test/purchase-approved-withdraw.test.ts (28 tests) 13836ms
+   ✓ approved withdrawal specification 1 and 3.1 > applicant can withdraw own approved purchase, hazardous=false  532ms
+   ✓ approved withdrawal specification 1 and 3.1 > applicant can withdraw own approved purchase, hazardous=true  480ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {}  487ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {"comment":""}  469ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {"comment":" \n "}  455ms
+   ✓ approved withdrawal specification 1 and 3.1 > validates trimmed maximum length and strict schema  518ms
+   ✓ approved withdrawal specification 1 and 3.1 > member-b hazardous=false => 403  457ms
+   ✓ approved withdrawal specification 1 and 3.1 > member-b hazardous=true => 403  470ms
+   ✓ approved withdrawal specification 1 and 3.1 > admin hazardous=false => 200  489ms
+   ✓ approved withdrawal specification 1 and 3.1 > admin hazardous=true => 403  501ms
+   ✓ approved withdrawal specification 1 and 3.1 > hazard hazardous=false => 403  454ms
+   ✓ approved withdrawal specification 1 and 3.1 > hazard hazardous=true => 200  442ms
+   ✓ approved withdrawal specification 1 and 3.1 > teacher hazardous=false => 200  471ms
+   ✓ approved withdrawal specification 1 and 3.1 > teacher hazardous=true => 200  451ms
+   ✓ approved withdrawal specification 1 and 3.1 > terminal purchased returns conflict for owner and other actors  470ms
+   ✓ approved withdrawal specification 1 and 3.1 > terminal rejected returns conflict for owner and other actors  467ms
+   ✓ approved withdrawal specification 1 and 3.1 > terminal withdrawn returns conflict for owner and other actors  495ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects stale version without audit or notifications  481ms
+   ✓ approved withdrawal specification 1 and 3.1 > excludes disabled preferences, inactive recipients and self even when owner is a buyer: false  557ms
+   ✓ approved withdrawal specification 1 and 3.1 > excludes disabled preferences, inactive recipients and self even when owner is a buyer: true  588ms
+   ✓ approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: false normal  561ms
+   ✓ approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: false urgent  517ms
+   ✓ approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: true normal  526ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy pending_normal permission, no reason, audit and notifications  486ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy pending_super permission, no reason, audit and notifications  486ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy pending_hazardous permission, no reason, audit and notifications  518ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy deferred permission, no reason, audit and notifications  490ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy deferred_hazardous permission, no reason, audit and notifications  516ms
+
+ Test Files  9 passed (9)
+      Tests  69 passed (69)
+   Start at  11:37:31
+   Duration  14.80s (transform 467ms, setup 0ms, collect 3.18s, tests 19.93s, environment 1ms, prepare 800ms)
+
+(node:11180) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20096) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24868) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20464) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23132) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27264) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/test/purchase-archive-membership.test.ts > approval-time weekly archive membership > rolls back approval, audit, and notifications when archive insertion fails
+Error: archive failed
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\purchases.ts:279:118
+    at transaction (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\database.ts:177:19)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\purchases.ts:272:23
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\http.ts:18:79
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at next (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:117:3)
+    at handle (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:435:11)
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:295:15 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+
+
+```
+
+Exit code: 0
+
+### V1.10 lint
+
+Command (TEMP/TMP=.tmp; NO_COLOR=1):
+
+```text
+npm run lint
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+
+> lab-chemical-manager-v1@1.0.0 lint
+> tsc -p server/tsconfig.json --noEmit && tsc -p client/tsconfig.json --noEmit
+
+
+```
+
+Exit code: 0
+
+### V1.10 full-tests
+
+Command (TEMP/TMP=.tmp; NO_COLOR=1):
+
+```text
+npm test
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+
+> lab-chemical-manager-v1@1.0.0 test
+> vitest run
+
+
+ RUN  v3.2.7 D:/hermes/worktrees/lab-chemical-manager-v1-10-approved-withdraw
+
+ ✓ client/src/chemical-correction-dialog.test.tsx (7 tests) 35ms
+ ✓ server/test/database-acid-cabinet.test.ts (2 tests) 837ms
+   ✓ V1.4 A/B-only direct V1.9 migration > preserves every legacy business value/FK/index and is idempotent while adding null CAS and all new locations  450ms
+   ✓ V1.4 A/B-only direct V1.9 migration > rolls back fully, restores foreign keys, and leaves no temporary tables on a failed check  385ms
+ ✓ server/test/database-v19-upgrade.test.ts (3 tests) 1165ms
+   ✓ V1.9 storage/CAS schema and populated V1.8 upgrade > preserves every populated V1.8 business row except C→C1 and new null CAS, including history and custom indexes  635ms
+   ✓ V1.9 storage/CAS schema and populated V1.8 upgrade > rolls back C/CAS table work and movement rewrites while restoring foreign keys on failure  521ms
+ ✓ client/src/App.test.tsx (8 tests) 31ms
+ ✓ client/src/password-recovery-ui.test.tsx (4 tests) 18ms
+ ✓ server/test/database-password-recovery.test.ts (2 tests) 82ms
+ ✓ server/test/purchased.test.ts (2 tests) 1708ms
+   ✓ approved to purchased transition > enforces hazardous/nonhazardous roles, approved state, and optimistic versions  1062ms
+   ✓ approved to purchased transition > routes approval tasks, broadcasts completion, notifies the applicant, audits it, and removes it only from active queues  645ms
+ ✓ client/src/password-reset-admin-ui.test.tsx (5 tests) 50ms
+ ✓ server/test/password-recovery-request.test.ts (5 tests) 2097ms
+   ✓ public password recovery request > issues a seven-day 32-byte HttpOnly cookie and commits only a digest plus safe admin actions  487ms
+   ✓ public password recovery request > adds Secure to both issue and clear cookies only when configured  725ms
+   ✓ public password recovery request > rolls back request, audit, and notifications and emits no cookie when a notification insert fails  305ms
+ ✓ server/test/password-reset-admin.test.ts (5 tests) 2522ms
+   ✓ authenticated password reset request queue > is limited to normal/super admins, independent of preferences, and returns only safe pending/appealed identity data  770ms
+   ✓ authenticated password reset request queue > commits approvals/rejections with reviewer, audit, subject notification, realtime, and matching-cookie states  510ms
+   ✓ authenticated password reset request queue > requires a rejection explanation and allows exactly one version/state-protected concurrent decision  452ms
+   ✓ authenticated password reset request queue > expires an overdue request before rejecting the decision with a generic conflict  415ms
+   ✓ authenticated password reset request queue > rolls back the decision and audit when subject notification persistence fails  364ms
+ ✓ client/src/purchase-approved-withdraw-ui.test.tsx (19 tests) 93ms
+ ✓ server/test/password-recovery-public.test.ts (5 tests) 2661ms
+   ✓ public password recovery lookup > returns only the matching browser state and never reveals another browser request  485ms
+   ✓ public password recovery lookup > uses only one active non-deleted name match and handles expiry without exposing details  351ms
+   ✓ public password change with current password > atomically changes the password, revokes sessions and recovery authority, and writes a secret-free audit  723ms
+   ✓ public password change with current password > validates the new password and gives the same generic error for a missing name or wrong current password  464ms
+   ✓ public password change with current password > rolls back password and session changes when the audit insert fails  638ms
+ ✓ server/test/realtime.test.ts (6 tests) 2861ms
+   ✓ authenticated Socket.IO realtime > delivers one committed change to two authenticated clients without refresh  618ms
+   ✓ authenticated Socket.IO realtime > broadcasts a committed detail correction to every online user with a summary-only audit event  541ms
+   ✓ authenticated Socket.IO realtime > broadcasts inbound request creation and atomic approval changes  441ms
+   ✓ authenticated Socket.IO realtime > broadcasts safe invite creation and revocation changes without plaintext  477ms
+   ✓ authenticated Socket.IO realtime > broadcasts safe invite consumption after registration commits  520ms
+ ✓ client/src/purchase-tasks-ui.test.tsx (6 tests) 40ms
+ ✓ server/test/inventory.test.ts (4 tests) 2064ms
+   ✓ inventory vertical slice > supports C1 direct inbound, strict C queries, and bidirectional A/B to C moves  583ms
+   ✓ inventory vertical slice > persists inbound stock in its shelf with atomic audit and routed messages  416ms
+   ✓ inventory vertical slice > locks direct inbound ownership to the authenticated user and rejects legacy owner overrides  482ms
+   ✓ inventory vertical slice > moves another member’s chemical, discards without deleting, and rejects invalid shelf data  583ms
+ ✓ server/test/inventory-correction.test.ts (6 tests) 3093ms
+   ✓ stored chemical detail correction > lets non-owner member Bob correct Alice's active A1 chemical and records Bob as the audit actor  602ms
+   ✓ stored chemical detail correction > lets the owner change only detail fields and keeps structured before/after server-side behind a public summary  427ms
+   ✓ stored chemical detail correction > allows every authenticated role on active A1 while preserving auth, strict-field, CAS-clearing, and discarded guards  806ms
+   ✓ stored chemical detail correction > returns 400 for a normalized no-op and 409 for stale or concurrent versions without extra audits  411ms
+   ✓ stored chemical detail correction > commits before broadcasting the existing inventory revision event and exposes no structured audit in realtime  435ms
+   ✓ stored chemical detail correction > rolls back the chemical and emits nothing when structured audit persistence fails  410ms
+ ✓ server/test/registration.test.ts (7 tests) 3104ms
+   ✓ self-service member registration > atomically creates a hashed member, session, public audit, notification, and compatible cookie  535ms
+   ✓ self-service member registration > honors super-admin account notification preferences  486ms
+   ✓ self-service member registration > rejects confirmation mismatch, role injection, short passwords, and invalid usernames without side effects  349ms
+   ✓ self-service member registration > returns a Chinese 409 conflict for a duplicate username  476ms
+   ✓ self-service member registration > uses one generic Chinese error for nonexistent, malformed, expired, revoked, and used invitations, while missing/empty codes are 400  470ms
+   ✓ self-service member registration > rolls back user, invite, session, audit, and notification when invite consumption fails after user insertion  406ms
+   ✓ self-service member registration > allows exactly one of two concurrent registrations to consume a single invitation  381ms
+ ✓ client/src/inbound-requests-ui.test.tsx (5 tests) 26ms
+ ✓ client/src/account-action-dialog.test.tsx (5 tests) 16ms
+ ✓ server/test/password-recovery-appeal-reset.test.ts (7 tests) 3358ms
+   ✓ public password recovery appeal > reopens the matching rejected request with safe audit, admin notification, realtime, and no purchase task  550ms
+   ✓ public password recovery appeal > validates reason, denies missing/wrong cookies generically, and permits only one appeal transition  406ms
+   ✓ public password recovery appeal > expires rejected authority and rolls back a failed notification transaction  307ms
+   ✓ public approved password reset > atomically consumes matching approved authority, changes password, revokes sessions, clears cookie, audits, and emits safely  671ms
+   ✓ public approved password reset > validates passwords, denies missing/wrong cookies generically, and rejects wrong state or expiry without changing password  455ms
+   ✓ public approved password reset > allows one concurrent consumption and rejects token reuse  399ms
+   ✓ public approved password reset > rolls back password, sessions, request consumption, and audit together  567ms
+ ✓ client/src/purchase-action-dialog.test.tsx (4 tests) 21ms
+ ✓ server/test/inbound-requests.test.ts (6 tests) 3468ms
+   ✓ proxy inbound create and approval > approves a C1 proxy inbound request and rejects C2 before creating a request  656ms
+   ✓ proxy inbound create and approval > creates only a pending request scoped to requester/target, then atomically approves it into stock  666ms
+   ✓ proxy inbound create and approval > rejects self-targeting and disabled targets  467ms
+   ✓ proxy inbound create and approval > keeps the incoming queue visible when proxy inbound messages are disabled  567ms
+   ✓ proxy inbound rejection and withdrawal > lets only the target reject a pending request without creating stock, then notifies and audits  593ms
+   ✓ proxy inbound rejection and withdrawal > lets only the requester withdraw a pending request without creating stock, then notifies and audits  516ms
+ ✓ client/src/inventory-action-dialogs.test.tsx (4 tests) 27ms
+ ✓ client/src/purchase-approval-ui-v18.test.tsx (5 tests) 33ms
+ ✓ client/src/inventory-forms.test.tsx (5 tests) 23ms
+ ✓ server/test/database-weekly-archives.test.ts (1 test) 457ms
+   ✓ weekly purchase archive migration > adds only the archive table and idempotently backfills eligible V1.3 rows without changing legacy data  456ms
+ ✓ client/src/invite-management.test.tsx (4 tests) 32ms
+ ✓ server/test/registration-invites-api.test.ts (4 tests) 2635ms
+   ✓ registration invite generation and scoped listing > enforces the complete role matrix and a strict empty creation body  720ms
+   ✓ registration invite generation and scoped listing > returns plaintext once, writes only safe audit data, scopes normal admins to their own rows, and lets super admins list all  580ms
+   ✓ registration invite revocation > enforces ownership, super-admin override, active status, and optimistic versions without leaking plaintext  717ms
+   ✓ registration invite revocation > returns 409 for expired and used invites  613ms
+ ✓ server/test/performance-database.test.ts (2 tests) 77ms
+ ✓ server/test/purchase-tasks.test.ts (2 tests) 2144ms
+   ✓ role-specific purchase task queues > derives approval and procurement summaries from server-side role queries  1199ms
+   ✓ role-specific purchase task queues > filters procurement tasks by a strictly validated bound request type  944ms
+ ✓ client/src/purchase-view.test.tsx (5 tests) 4ms
+ ✓ server/test/purchase-weekly-api.test.ts (4 tests) 2055ms
+   ✓ weekly normal purchase catalog APIs > always returns an empty current week and permits only normal/super admins  732ms
+   ✓ weekly normal purchase catalog APIs > returns descending archived weeks with approved and purchased statistics  419ms
+   ✓ weekly normal purchase catalog APIs > serves current or specified archived membership, retaining purchased and excluding urgent/hazardous rows  487ms
+   ✓ weekly normal purchase catalog APIs > rejects non-Mondays, impossible/loose dates, and repeated week queries with a Chinese 400  415ms
+ ✓ server/test/registration-invites-storage.test.ts (2 tests) 652ms
+   ✓ registration invite cryptography and hash-only persistence > generates unique LSF codes with exactly 192 random bits and stores only SHA-256 plus a non-reconstructable hint  325ms
+   ✓ V1.5 additive registration invite upgrade > preserves every old table row byte-for-byte, creates the empty indexed table, passes FK check, and is idempotent  326ms
+ ✓ server/test/database-account-deletion.test.ts (2 tests) 134ms
+ ✓ server/test/account-deletion.test.ts (5 tests) 4853ms
+   ✓ DELETE /api/users/:id > allows only super admins and rejects self, missing, and already deleted targets  531ms
+   ✓ DELETE /api/users/:id > returns 409 when a stale authenticated actor leaves the target as the last active super admin  1908ms
+   ✓ DELETE /api/users/:id > irreversibly removes a demo login identity while retaining its display name and permits admin reuse  925ms
+   ✓ DELETE /api/users/:id > preserves the original display name across business history while registration reuses the removed username  996ms
+   ✓ DELETE /api/users/:id > serializes concurrent deletion so a non-demo login identity is removed exactly once  492ms
+ ✓ client/src/purchase-weekly-ui.test.tsx (4 tests) 13ms
+ ✓ client/src/action-dialog.test.tsx (3 tests) 15ms
+ ✓ server/test/purchase-approval-matrix-v18.test.ts (7 tests) 5179ms
+   ✓ V1.8 corrected purchase approval model > assigns the four request classes to their exact initial stage and notification audience  447ms
+   ✓ V1.8 corrected purchase approval model > routes every pending-stage modification to the same corrected approval audience  544ms
+   ✓ V1.8 corrected purchase approval model > enforces the complete role-by-request-class first-decision matrix with server-side 403s  1039ms
+   ✓ V1.8 corrected purchase approval model > exposes only the correct stage in each role queue, including hazardous-buyer approval navigation data  880ms
+   ✓ V1.8 corrected purchase approval model > keeps urgent hazardous approval two-stage and creates procurement work only after hazardous review  717ms
+   ✓ V1.8 corrected purchase approval model > maps defer/edit back to the same approval stage and supports legacy normal-hazardous deferred rows  870ms
+   ✓ V1.8 corrected purchase approval model > cannot gain urgent hazardous-review authority by editing a normal hazardous request  681ms
+ ✓ server/test/cabinets.test.ts (2 tests) 6ms
+ ✓ server/test/bounded-lists.test.ts (3 tests) 1441ms
+   ✓ bounded high-volume list queries > returns at most the newest 500 audit rows ordered by id descending  491ms
+   ✓ bounded high-volume list queries > caps purchases all/mine at 500 while leaving complete task and catalog semantics visible  543ms
+   ✓ bounded high-volume list queries > keeps 500 notification rows but obtains unreadCount from an independent COUNT  405ms
+ ✓ server/test/inventory-cas.test.ts (3 tests) 1409ms
+   ✓ CAS in direct and proxy inbound > normalizes optional direct-inbound CAS to string/null and does not make it unique  452ms
+   ✓ CAS in direct and proxy inbound > rejects malformed and wrong-check-digit CAS at both inbound boundaries with Chinese errors  421ms
+   ✓ CAS in direct and proxy inbound > stores normalized CAS on a pending request and transfers it unchanged on approval  534ms
+ ✓ client/src/notification-filter.test.tsx (2 tests) 4ms
+ ✓ server/test/purchases.test.ts (2 tests) 1249ms
+   ✓ purchase request state machine > lets normal admins decide normal requests while enforcing comments and optimistic versions  517ms
+   ✓ purchase request state machine > restricts urgent approval to super admins and owner-only editing/withdrawal  731ms
+ ❯ server/test/static-cache.test.ts (1 test | 1 failed) 105ms
+   × production static cache policy > caches hashed assets immutably, revalidates the SPA, and never caches API or Socket responses 104ms
+     → expected 500 to be 200 // Object.is equality
+ ✓ server/test/cabinet-validation.test.ts (2 tests) 8ms
+ ✓ client/src/inventory-requests.test.tsx (3 tests) 9ms
+ ✓ server/test/routing.test.ts (2 tests) 1300ms
+   ✓ catalog and notification routing > routes approved normal, urgent, and hazardous requests to the correct catalogs  880ms
+   ✓ catalog and notification routing > notification category switches block only future messages, not audit or business data  418ms
+ ✓ server/test/purchase-archive-membership.test.ts (2 tests) 1332ms
+   ✓ approval-time weekly archive membership > archives only approved normal nonhazardous requests using their successful decision time  861ms
+   ✓ approval-time weekly archive membership > rolls back approval, audit, and notifications when archive insertion fails  470ms
+ ✓ server/test/deleted-user-exclusion.test.ts (1 test) 666ms
+   ✓ deleted user exclusions > treats an active tombstone as unavailable to every auth, member, account, target, and recipient query  665ms
+ ✓ server/test/inventory-cas-search.test.ts (2 tests) 980ms
+   ✓ inventory CAS search > adds CAS matching while retaining name and specification matching  546ms
+   ✓ inventory CAS search > keeps a null-CAS record searchable/viewable and makes a later CAS supplement searchable  432ms
+ ✓ client/src/realtime-events.test.tsx (3 tests) 7ms
+ ✓ server/test/cas-validation.test.ts (4 tests) 4ms
+ ✓ client/src/purchase-status.test.tsx (2 tests) 5ms
+ ✓ server/test/purchase-weeks.test.ts (4 tests) 8ms
+ ✓ client/src/native-dialog-guard.test.tsx (1 test) 7ms
+ ✓ server/test/performance-benchmark.test.ts (3 tests) 5ms
+ ✓ client/src/role-labels.test.tsx (2 tests) 10ms
+ ✓ client/src/audit-view.test.tsx (1 test) 20ms
+ ✓ server/test/auth.test.ts (2 tests) 773ms
+   ✓ authentication and server-side roles > logs in with an HttpOnly cookie and rejects invalid credentials  447ms
+   ✓ authentication and server-side roles > enforces account administration on the server  325ms
+ ✓ server/test/purchase-approved-withdraw.test.ts (28 tests) 16346ms
+   ✓ approved withdrawal specification 1 and 3.1 > applicant can withdraw own approved purchase, hazardous=false  807ms
+   ✓ approved withdrawal specification 1 and 3.1 > applicant can withdraw own approved purchase, hazardous=true  683ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {}  714ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {"comment":""}  719ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {"comment":" \n "}  745ms
+   ✓ approved withdrawal specification 1 and 3.1 > validates trimmed maximum length and strict schema  784ms
+   ✓ approved withdrawal specification 1 and 3.1 > member-b hazardous=false => 403  755ms
+   ✓ approved withdrawal specification 1 and 3.1 > member-b hazardous=true => 403  706ms
+   ✓ approved withdrawal specification 1 and 3.1 > admin hazardous=false => 200  583ms
+   ✓ approved withdrawal specification 1 and 3.1 > admin hazardous=true => 403  546ms
+   ✓ approved withdrawal specification 1 and 3.1 > hazard hazardous=false => 403  513ms
+   ✓ approved withdrawal specification 1 and 3.1 > hazard hazardous=true => 200  483ms
+   ✓ approved withdrawal specification 1 and 3.1 > teacher hazardous=false => 200  450ms
+   ✓ approved withdrawal specification 1 and 3.1 > teacher hazardous=true => 200  480ms
+   ✓ approved withdrawal specification 1 and 3.1 > terminal purchased returns conflict for owner and other actors  496ms
+   ✓ approved withdrawal specification 1 and 3.1 > terminal rejected returns conflict for owner and other actors  500ms
+   ✓ approved withdrawal specification 1 and 3.1 > terminal withdrawn returns conflict for owner and other actors  492ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects stale version without audit or notifications  467ms
+   ✓ approved withdrawal specification 1 and 3.1 > excludes disabled preferences, inactive recipients and self even when owner is a buyer: false  571ms
+   ✓ approved withdrawal specification 1 and 3.1 > excludes disabled preferences, inactive recipients and self even when owner is a buyer: true  557ms
+   ✓ approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: false normal  544ms
+   ✓ approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: false urgent  545ms
+   ✓ approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: true normal  574ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy pending_normal permission, no reason, audit and notifications  516ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy pending_super permission, no reason, audit and notifications  525ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy pending_hazardous permission, no reason, audit and notifications  538ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy deferred permission, no reason, audit and notifications  523ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy deferred_hazardous permission, no reason, audit and notifications  528ms
+
+ Test Files  1 failed | 59 passed (60)
+      Tests  1 failed | 256 passed (257)
+   Start at  11:38:14
+   Duration  17.74s (transform 2.86s, setup 0ms, collect 18.43s, tests 73.38s, environment 13ms, prepare 7.17s)
+
+(node:34464) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25136) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32996) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25220) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21700) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14872) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25764) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:36036) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16876) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33796) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33696) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29824) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32784) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34576) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19268) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29420) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16876) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:36400) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34992) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33196) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/test/registration.test.ts > self-service member registration > rolls back user, invite, session, audit, and notification when invite consumption fails after user insertion
+Error: forced consumption failure
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\system.ts:94:98
+    at transaction (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\database.ts:177:19)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\system.ts:86:19
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\http.ts:18:79
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at next (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:117:3)
+    at handle (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:435:11)
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:295:15 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+
+stderr | server/test/inventory-correction.test.ts > stored chemical detail correction > rolls back the chemical and emits nothing when structured audit persistence fails
+Error: forced correction audit failure
+    at insertAudit (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\domain.ts:9:30)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\inventory.ts:98:21
+    at transaction (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\database.ts:177:19)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\inventory.ts:90:23
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\http.ts:18:79
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at next (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:117:3)
+    at handle (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:435:11)
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17) {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+
+(node:35080) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:36292) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34584) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:36348) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:36776) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24036) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34236) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23052) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:36036) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7552) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14888) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24868) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31204) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/test/static-cache.test.ts > production static cache policy > caches hashed assets immutably, revalidates the SPA, and never caches API or Socket responses
+NotFoundError: Not Found
+    at createHttpError (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\send\index.js:861:12)
+    at SendStream.error (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\send\index.js:168:31)
+    at SendStream.pipe (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\send\index.js:468:14)
+    at sendfile (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\express\lib\response.js:1014:8)
+    at ServerResponse.sendFile (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\express\lib\response.js:411:3)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\system.ts:190:18
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at next (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:117:3)
+    at handle (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:435:11)
+
+stderr | server/test/purchase-archive-membership.test.ts > approval-time weekly archive membership > rolls back approval, audit, and notifications when archive insertion fails
+Error: archive failed
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\purchases.ts:279:118
+    at transaction (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\database.ts:177:19)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\purchases.ts:272:23
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\http.ts:18:79
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at next (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:117:3)
+    at handle (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:435:11)
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:295:15 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+
+(node:19464) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/test/static-cache.test.ts > production static cache policy > caches hashed assets immutably, revalidates the SPA, and never caches API or Socket responses
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ server/test/static-cache.test.ts:37:31
+     35|     for (const path of ['/', '/index.html', '/inventory/deep-link']) {
+     36|       const response = await fetch(`${base}${path}`);
+     37|       expect(response.status).toBe(200);
+       |                               ^
+     38|       expect(await response.text()).toContain('cache-test-spa');
+     39|       expect(response.headers.get('cache-control')).toBe('no-cache');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+```
+
+Exit code: 1
+
+### V1.10 GREEN implementation and verification environment
+
+RED was recorded before all production changes: 44 failed / 25 passed in 9 focused files. The identical focused command passed 69/69 after the change. Added the status-specific approved withdrawal transaction, optional trimmed schema field, role capability helper, approved-only reason dialog and normalized request body. Existing pending/deferred authorization, no-reason requests, audit action/details and notification text/recipients are covered explicitly. Active queues/counts and weekly membership use existing queries without additional production changes.
+
+The first full run passed 256/257 tests; the static-cache fixture failed because TEMP/TMP pointed into a dot-prefixed folder and the existing sendFile fallback excludes dotfiles. Verification now uses the non-dot-prefixed verification-temp directory under the same working directory. No test assertion or static-file production code was changed to resolve this environment issue. The raw failed run is retained above.
+
+### V1.10 full-tests-final
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+npm test
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+
+> lab-chemical-manager-v1@1.0.0 test
+> vitest run
+
+
+ RUN  v3.2.7 D:/hermes/worktrees/lab-chemical-manager-v1-10-approved-withdraw
+
+ ✓ server/test/static-cache.test.ts (1 test) 123ms
+ ✓ server/test/purchase-tasks.test.ts (2 tests) 1696ms
+   ✓ role-specific purchase task queues > derives approval and procurement summaries from server-side role queries  977ms
+   ✓ role-specific purchase task queues > filters procurement tasks by a strictly validated bound request type  718ms
+ ✓ server/test/inventory.test.ts (4 tests) 1775ms
+   ✓ inventory vertical slice > supports C1 direct inbound, strict C queries, and bidirectional A/B to C moves  612ms
+   ✓ inventory vertical slice > persists inbound stock in its shelf with atomic audit and routed messages  332ms
+   ✓ inventory vertical slice > locks direct inbound ownership to the authenticated user and rejects legacy owner overrides  407ms
+   ✓ inventory vertical slice > moves another member’s chemical, discards without deleting, and rejects invalid shelf data  422ms
+ ✓ server/test/password-recovery-request.test.ts (5 tests) 1778ms
+   ✓ public password recovery request > issues a seven-day 32-byte HttpOnly cookie and commits only a digest plus safe admin actions  453ms
+   ✓ public password recovery request > adds Secure to both issue and clear cookies only when configured  584ms
+ ✓ server/test/password-reset-admin.test.ts (5 tests) 2143ms
+   ✓ authenticated password reset request queue > is limited to normal/super admins, independent of preferences, and returns only safe pending/appealed identity data  709ms
+   ✓ authenticated password reset request queue > commits approvals/rejections with reviewer, audit, subject notification, realtime, and matching-cookie states  444ms
+   ✓ authenticated password reset request queue > requires a rejection explanation and allows exactly one version/state-protected concurrent decision  386ms
+   ✓ authenticated password reset request queue > rolls back the decision and audit when subject notification persistence fails  314ms
+ ✓ server/test/registration-invites-api.test.ts (4 tests) 2186ms
+   ✓ registration invite generation and scoped listing > enforces the complete role matrix and a strict empty creation body  696ms
+   ✓ registration invite generation and scoped listing > returns plaintext once, writes only safe audit data, scopes normal admins to their own rows, and lets super admins list all  467ms
+   ✓ registration invite revocation > enforces ownership, super-admin override, active status, and optimistic versions without leaking plaintext  534ms
+   ✓ registration invite revocation > returns 409 for expired and used invites  489ms
+ ✓ server/test/password-recovery-public.test.ts (5 tests) 2290ms
+   ✓ public password recovery lookup > returns only the matching browser state and never reveals another browser request  432ms
+   ✓ public password recovery lookup > uses only one active non-deleted name match and handles expiry without exposing details  360ms
+   ✓ public password change with current password > atomically changes the password, revokes sessions and recovery authority, and writes a secret-free audit  605ms
+   ✓ public password change with current password > validates the new password and gives the same generic error for a missing name or wrong current password  362ms
+   ✓ public password change with current password > rolls back password and session changes when the audit insert fails  529ms
+ ✓ server/test/realtime.test.ts (6 tests) 2316ms
+   ✓ authenticated Socket.IO realtime > delivers one committed change to two authenticated clients without refresh  492ms
+   ✓ authenticated Socket.IO realtime > broadcasts a committed detail correction to every online user with a summary-only audit event  381ms
+   ✓ authenticated Socket.IO realtime > broadcasts inbound request creation and atomic approval changes  388ms
+   ✓ authenticated Socket.IO realtime > broadcasts safe invite creation and revocation changes without plaintext  362ms
+   ✓ authenticated Socket.IO realtime > broadcasts safe invite consumption after registration commits  442ms
+ ✓ server/test/purchase-weekly-api.test.ts (4 tests) 1651ms
+   ✓ weekly normal purchase catalog APIs > always returns an empty current week and permits only normal/super admins  590ms
+   ✓ weekly normal purchase catalog APIs > serves current or specified archived membership, retaining purchased and excluding urgent/hazardous rows  382ms
+   ✓ weekly normal purchase catalog APIs > rejects non-Mondays, impossible/loose dates, and repeated week queries with a Chinese 400  387ms
+ ✓ server/test/inventory-correction.test.ts (6 tests) 2610ms
+   ✓ stored chemical detail correction > lets non-owner member Bob correct Alice's active A1 chemical and records Bob as the audit actor  505ms
+   ✓ stored chemical detail correction > lets the owner change only detail fields and keeps structured before/after server-side behind a public summary  366ms
+   ✓ stored chemical detail correction > allows every authenticated role on active A1 while preserving auth, strict-field, CAS-clearing, and discarded guards  731ms
+   ✓ stored chemical detail correction > returns 400 for a normalized no-op and 409 for stale or concurrent versions without extra audits  320ms
+   ✓ stored chemical detail correction > commits before broadcasting the existing inventory revision event and exposes no structured audit in realtime  337ms
+   ✓ stored chemical detail correction > rolls back the chemical and emits nothing when structured audit persistence fails  350ms
+ ✓ server/test/registration.test.ts (7 tests) 2611ms
+   ✓ self-service member registration > atomically creates a hashed member, session, public audit, notification, and compatible cookie  430ms
+   ✓ self-service member registration > honors super-admin account notification preferences  434ms
+   ✓ self-service member registration > rejects confirmation mismatch, role injection, short passwords, and invalid usernames without side effects  313ms
+   ✓ self-service member registration > returns a Chinese 409 conflict for a duplicate username  387ms
+   ✓ self-service member registration > uses one generic Chinese error for nonexistent, malformed, expired, revoked, and used invitations, while missing/empty codes are 400  379ms
+   ✓ self-service member registration > rolls back user, invite, session, audit, and notification when invite consumption fails after user insertion  321ms
+   ✓ self-service member registration > allows exactly one of two concurrent registrations to consume a single invitation  345ms
+ ✓ server/test/inbound-requests.test.ts (6 tests) 2780ms
+   ✓ proxy inbound create and approval > approves a C1 proxy inbound request and rejects C2 before creating a request  492ms
+   ✓ proxy inbound create and approval > creates only a pending request scoped to requester/target, then atomically approves it into stock  561ms
+   ✓ proxy inbound create and approval > rejects self-targeting and disabled targets  422ms
+   ✓ proxy inbound create and approval > keeps the incoming queue visible when proxy inbound messages are disabled  395ms
+   ✓ proxy inbound rejection and withdrawal > lets only the target reject a pending request without creating stock, then notifies and audits  464ms
+   ✓ proxy inbound rejection and withdrawal > lets only the requester withdraw a pending request without creating stock, then notifies and audits  445ms
+ ✓ server/test/password-recovery-appeal-reset.test.ts (7 tests) 2874ms
+   ✓ public password recovery appeal > reopens the matching rejected request with safe audit, admin notification, realtime, and no purchase task  523ms
+   ✓ public password recovery appeal > validates reason, denies missing/wrong cookies generically, and permits only one appeal transition  318ms
+   ✓ public approved password reset > atomically consumes matching approved authority, changes password, revokes sessions, clears cookie, audits, and emits safely  559ms
+   ✓ public approved password reset > validates passwords, denies missing/wrong cookies generically, and rejects wrong state or expiry without changing password  378ms
+   ✓ public approved password reset > allows one concurrent consumption and rejects token reuse  322ms
+   ✓ public approved password reset > rolls back password, sessions, request consumption, and audit together  514ms
+ ✓ server/test/inventory-cas.test.ts (3 tests) 1207ms
+   ✓ CAS in direct and proxy inbound > normalizes optional direct-inbound CAS to string/null and does not make it unique  426ms
+   ✓ CAS in direct and proxy inbound > rejects malformed and wrong-check-digit CAS at both inbound boundaries with Chinese errors  375ms
+   ✓ CAS in direct and proxy inbound > stores normalized CAS on a pending request and transfers it unchanged on approval  405ms
+ ✓ server/test/bounded-lists.test.ts (3 tests) 1219ms
+   ✓ bounded high-volume list queries > returns at most the newest 500 audit rows ordered by id descending  423ms
+   ✓ bounded high-volume list queries > caps purchases all/mine at 500 while leaving complete task and catalog semantics visible  477ms
+   ✓ bounded high-volume list queries > keeps 500 notification rows but obtains unreadCount from an independent COUNT  318ms
+ ✓ server/test/database-acid-cabinet.test.ts (2 tests) 746ms
+   ✓ V1.4 A/B-only direct V1.9 migration > preserves every legacy business value/FK/index and is idempotent while adding null CAS and all new locations  390ms
+   ✓ V1.4 A/B-only direct V1.9 migration > rolls back fully, restores foreign keys, and leaves no temporary tables on a failed check  354ms
+ ✓ server/test/database-v19-upgrade.test.ts (3 tests) 1019ms
+   ✓ V1.9 storage/CAS schema and populated V1.8 upgrade > preserves every populated V1.8 business row except C→C1 and new null CAS, including history and custom indexes  524ms
+   ✓ V1.9 storage/CAS schema and populated V1.8 upgrade > rolls back C/CAS table work and movement rewrites while restoring foreign keys on failure  489ms
+ ✓ server/test/purchased.test.ts (2 tests) 1455ms
+   ✓ approved to purchased transition > enforces hazardous/nonhazardous roles, approved state, and optimistic versions  834ms
+   ✓ approved to purchased transition > routes approval tasks, broadcasts completion, notifies the applicant, audits it, and removes it only from active queues  620ms
+ ✓ server/test/purchase-archive-membership.test.ts (2 tests) 1128ms
+   ✓ approval-time weekly archive membership > archives only approved normal nonhazardous requests using their successful decision time  737ms
+   ✓ approval-time weekly archive membership > rolls back approval, audit, and notifications when archive insertion fails  390ms
+ ✓ server/test/routing.test.ts (2 tests) 1066ms
+   ✓ catalog and notification routing > routes approved normal, urgent, and hazardous requests to the correct catalogs  694ms
+   ✓ catalog and notification routing > notification category switches block only future messages, not audit or business data  371ms
+ ✓ server/test/inventory-cas-search.test.ts (2 tests) 787ms
+   ✓ inventory CAS search > adds CAS matching while retaining name and specification matching  434ms
+   ✓ inventory CAS search > keeps a null-CAS record searchable/viewable and makes a later CAS supplement searchable  352ms
+ ✓ server/test/registration-invites-storage.test.ts (2 tests) 557ms
+ ✓ server/test/deleted-user-exclusion.test.ts (1 test) 564ms
+   ✓ deleted user exclusions > treats an active tombstone as unavailable to every auth, member, account, target, and recipient query  563ms
+ ✓ server/test/purchases.test.ts (2 tests) 1094ms
+   ✓ purchase request state machine > lets normal admins decide normal requests while enforcing comments and optimistic versions  535ms
+   ✓ purchase request state machine > restricts urgent approval to super admins and owner-only editing/withdrawal  558ms
+ ✓ server/test/auth.test.ts (2 tests) 804ms
+   ✓ authentication and server-side roles > logs in with an HttpOnly cookie and rejects invalid credentials  416ms
+   ✓ authentication and server-side roles > enforces account administration on the server  387ms
+ ✓ server/test/database-account-deletion.test.ts (2 tests) 86ms
+ ✓ server/test/performance-database.test.ts (2 tests) 89ms
+ ✓ server/test/database-password-recovery.test.ts (2 tests) 98ms
+ ✓ server/test/database-weekly-archives.test.ts (1 test) 334ms
+   ✓ weekly purchase archive migration > adds only the archive table and idempotently backfills eligible V1.3 rows without changing legacy data  333ms
+ ✓ client/src/purchase-tasks-ui.test.tsx (6 tests) 32ms
+ ✓ server/test/account-deletion.test.ts (5 tests) 4366ms
+   ✓ DELETE /api/users/:id > allows only super admins and rejects self, missing, and already deleted targets  520ms
+   ✓ DELETE /api/users/:id > returns 409 when a stale authenticated actor leaves the target as the last active super admin  1846ms
+   ✓ DELETE /api/users/:id > irreversibly removes a demo login identity while retaining its display name and permits admin reuse  765ms
+   ✓ DELETE /api/users/:id > preserves the original display name across business history while registration reuses the removed username  782ms
+   ✓ DELETE /api/users/:id > serializes concurrent deletion so a non-demo login identity is removed exactly once  452ms
+ ✓ client/src/purchase-approved-withdraw-ui.test.tsx (19 tests) 146ms
+ ✓ server/test/purchase-approval-matrix-v18.test.ts (7 tests) 4461ms
+   ✓ V1.8 corrected purchase approval model > assigns the four request classes to their exact initial stage and notification audience  446ms
+   ✓ V1.8 corrected purchase approval model > routes every pending-stage modification to the same corrected approval audience  439ms
+   ✓ V1.8 corrected purchase approval model > enforces the complete role-by-request-class first-decision matrix with server-side 403s  984ms
+   ✓ V1.8 corrected purchase approval model > exposes only the correct stage in each role queue, including hazardous-buyer approval navigation data  713ms
+   ✓ V1.8 corrected purchase approval model > keeps urgent hazardous approval two-stage and creates procurement work only after hazardous review  637ms
+   ✓ V1.8 corrected purchase approval model > maps defer/edit back to the same approval stage and supports legacy normal-hazardous deferred rows  743ms
+   ✓ V1.8 corrected purchase approval model > cannot gain urgent hazardous-review authority by editing a normal hazardous request  497ms
+ ✓ client/src/invite-management.test.tsx (4 tests) 31ms
+ ✓ client/src/inventory-action-dialogs.test.tsx (4 tests) 20ms
+ ✓ client/src/inventory-forms.test.tsx (5 tests) 13ms
+ ✓ client/src/purchase-action-dialog.test.tsx (4 tests) 16ms
+ ✓ client/src/inbound-requests-ui.test.tsx (5 tests) 16ms
+ ✓ client/src/audit-view.test.tsx (1 test) 29ms
+ ✓ client/src/password-reset-admin-ui.test.tsx (5 tests) 50ms
+ ✓ client/src/chemical-correction-dialog.test.tsx (7 tests) 58ms
+ ✓ client/src/purchase-approval-ui-v18.test.tsx (5 tests) 26ms
+ ✓ client/src/App.test.tsx (8 tests) 29ms
+ ✓ client/src/action-dialog.test.tsx (3 tests) 10ms
+ ✓ client/src/password-recovery-ui.test.tsx (4 tests) 17ms
+ ✓ client/src/account-action-dialog.test.tsx (5 tests) 21ms
+ ✓ client/src/purchase-weekly-ui.test.tsx (4 tests) 14ms
+ ✓ client/src/role-labels.test.tsx (2 tests) 7ms
+ ✓ client/src/realtime-events.test.tsx (3 tests) 6ms
+ ✓ client/src/native-dialog-guard.test.tsx (1 test) 6ms
+ ✓ server/test/purchase-weeks.test.ts (4 tests) 7ms
+ ✓ client/src/inventory-requests.test.tsx (3 tests) 9ms
+ ✓ server/test/cabinet-validation.test.ts (2 tests) 12ms
+ ✓ client/src/purchase-status.test.tsx (2 tests) 2ms
+ ✓ server/test/cabinets.test.ts (2 tests) 5ms
+ ✓ server/test/cas-validation.test.ts (4 tests) 5ms
+ ✓ client/src/notification-filter.test.tsx (2 tests) 2ms
+ ✓ client/src/purchase-view.test.tsx (5 tests) 6ms
+ ✓ server/test/performance-benchmark.test.ts (3 tests) 3ms
+ ✓ server/test/purchase-approved-withdraw.test.ts (28 tests) 15218ms
+   ✓ approved withdrawal specification 1 and 3.1 > applicant can withdraw own approved purchase, hazardous=false  723ms
+   ✓ approved withdrawal specification 1 and 3.1 > applicant can withdraw own approved purchase, hazardous=true  593ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {}  534ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {"comment":""}  602ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {"comment":" \n "}  623ms
+   ✓ approved withdrawal specification 1 and 3.1 > validates trimmed maximum length and strict schema  650ms
+   ✓ approved withdrawal specification 1 and 3.1 > member-b hazardous=false => 403  589ms
+   ✓ approved withdrawal specification 1 and 3.1 > member-b hazardous=true => 403  623ms
+   ✓ approved withdrawal specification 1 and 3.1 > admin hazardous=false => 200  552ms
+   ✓ approved withdrawal specification 1 and 3.1 > admin hazardous=true => 403  474ms
+   ✓ approved withdrawal specification 1 and 3.1 > hazard hazardous=false => 403  467ms
+   ✓ approved withdrawal specification 1 and 3.1 > hazard hazardous=true => 200  470ms
+   ✓ approved withdrawal specification 1 and 3.1 > teacher hazardous=false => 200  495ms
+   ✓ approved withdrawal specification 1 and 3.1 > teacher hazardous=true => 200  481ms
+   ✓ approved withdrawal specification 1 and 3.1 > terminal purchased returns conflict for owner and other actors  481ms
+   ✓ approved withdrawal specification 1 and 3.1 > terminal rejected returns conflict for owner and other actors  498ms
+   ✓ approved withdrawal specification 1 and 3.1 > terminal withdrawn returns conflict for owner and other actors  507ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects stale version without audit or notifications  467ms
+   ✓ approved withdrawal specification 1 and 3.1 > excludes disabled preferences, inactive recipients and self even when owner is a buyer: false  546ms
+   ✓ approved withdrawal specification 1 and 3.1 > excludes disabled preferences, inactive recipients and self even when owner is a buyer: true  602ms
+   ✓ approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: false normal  589ms
+   ✓ approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: false urgent  556ms
+   ✓ approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: true normal  547ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy pending_normal permission, no reason, audit and notifications  537ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy pending_super permission, no reason, audit and notifications  511ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy pending_hazardous permission, no reason, audit and notifications  522ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy deferred permission, no reason, audit and notifications  496ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy deferred_hazardous permission, no reason, audit and notifications  483ms
+
+ Test Files  60 passed (60)
+      Tests  257 passed (257)
+   Start at  11:39:09
+   Duration  16.36s (transform 2.35s, setup 0ms, collect 17.78s, tests 63.73s, environment 10ms, prepare 6.09s)
+
+(node:35104) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31332) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26596) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11520) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29672) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16708) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5344) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33572) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27676) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16032) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33292) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27456) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30796) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4396) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33568) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37740) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4396) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27016) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26268) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5304) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/test/registration.test.ts > self-service member registration > rolls back user, invite, session, audit, and notification when invite consumption fails after user insertion
+Error: forced consumption failure
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\system.ts:94:98
+    at transaction (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\database.ts:177:19)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\system.ts:86:19
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\http.ts:18:79
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at next (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:117:3)
+    at handle (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:435:11)
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:295:15 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+
+(node:34680) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25744) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29624) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/test/inventory-correction.test.ts > stored chemical detail correction > rolls back the chemical and emits nothing when structured audit persistence fails
+Error: forced correction audit failure
+    at insertAudit (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\domain.ts:9:30)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\inventory.ts:98:21
+    at transaction (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\database.ts:177:19)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\inventory.ts:90:23
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\http.ts:18:79
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at next (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:117:3)
+    at handle (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:435:11)
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17) {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+
+(node:24036) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33956) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26060) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:36596) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37760) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34616) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/test/purchase-archive-membership.test.ts > approval-time weekly archive membership > rolls back approval, audit, and notifications when archive insertion fails
+Error: archive failed
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\purchases.ts:279:118
+    at transaction (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\database.ts:177:19)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\purchases.ts:272:23
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\http.ts:18:79
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at next (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:117:3)
+    at handle (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:435:11)
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:295:15 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+
+(node:37840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32364) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11112) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28252) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27192) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+```
+
+Exit code: 0
+
+### V1.10 build
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+npm run build
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+
+> lab-chemical-manager-v1@1.0.0 build
+> npm run build:server && npm run build:client
+
+
+> lab-chemical-manager-v1@1.0.0 build:server
+> tsc -p server/tsconfig.json
+
+
+> lab-chemical-manager-v1@1.0.0 build:client
+> vite build --config client/vite.config.ts
+
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 82 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.44 kB │ gzip:  0.34 kB
+dist/assets/index-D-tHaa86.css   14.45 kB │ gzip:  3.91 kB
+dist/assets/index-DrQHZUtK.js   306.38 kB │ gzip: 92.34 kB
+✓ built in 717ms
+
+```
+
+Exit code: 0
+
+### V1.10 acceptance
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+npm run acceptance
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+
+> lab-chemical-manager-v1@1.0.0 acceptance
+> npm run build:server && node server/dist/server/scripts/acceptance.js
+
+
+> lab-chemical-manager-v1@1.0.0 build:server
+> tsc -p server/tsconfig.json
+
+PASS health: empty in-memory SQLite database returns 200
+PASS roles: five demo logins and server-side 403/200 authorization
+PASS password recovery: current-password change, HttpOnly hash-only request, cookie isolation, admin queue/decision, appeal, approved reset, session revocation, zero plaintext leakage
+PASS invite registration: admin generation, member/hazard 403, hash-only storage, member-only registration, reuse/revoke/expiry failure
+PASS inventory/realtime/correction: CAS inbound/search, all-role active A1 correction, actual audit actors, auth/state/version/no-op guards, structured private audit, summary-only public audit, cross-owner move, discard, two clients
+PASS storage locations: legacy C rejected; C1/C2/G1/G2 direct inbound/query; illegal single-location shelves rejected; A↔C1 movement
+PASS proxy inbound: normalized CAS retained through C1 approval, C2 shelf rejection, pending scopes, authorization/version conflicts, reject/withdraw, realtime
+PASS purchase state machine: four-class matrix, super-only urgent first stage, hazardous second-stage defer/edit/approve, reject/withdraw
+PASS purchase tasks: server summaries, role-specific approval/procurement queues, hazardous/nonhazardous routing
+PASS dangerous-goods routing: normal/urgent catalogs and hazardous buyer queue
+PASS weekly archive rollover: approval membership, current empty week, descending historical statistics
+PASS purchased lifecycle: active-queue removal plus cross-week archive and purchased retention
+(node:37824) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
++   [Object: null prototype] {
+-   {
+      title: '已通过的采购申请被撤销',
+      username: 'admin'
+    },
++   [Object: null prototype] {
+-   {
+      title: '已通过的采购申请被撤销',
+      username: 'teacher'
+    }
+  ]
+
+    at file:///D:/hermes/worktrees/lab-chemical-manager-v1-10-approved-withdraw/server/dist/server/scripts/acceptance.js:422:16
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    [Object: null prototype] {
+      username: 'admin',
+      title: '已通过的采购申请被撤销'
+    },
+    [Object: null prototype] {
+      username: 'teacher',
+      title: '已通过的采购申请被撤销'
+    }
+  ],
+  expected: [
+    { username: 'admin', title: '已通过的采购申请被撤销' },
+    { username: 'teacher', title: '已通过的采购申请被撤销' }
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.2
+
+```
+
+Exit code: 1
+
+### V1.10 acceptance-final
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+npm run acceptance
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+
+> lab-chemical-manager-v1@1.0.0 acceptance
+> npm run build:server && node server/dist/server/scripts/acceptance.js
+
+
+> lab-chemical-manager-v1@1.0.0 build:server
+> tsc -p server/tsconfig.json
+
+PASS health: empty in-memory SQLite database returns 200
+PASS roles: five demo logins and server-side 403/200 authorization
+PASS password recovery: current-password change, HttpOnly hash-only request, cookie isolation, admin queue/decision, appeal, approved reset, session revocation, zero plaintext leakage
+PASS invite registration: admin generation, member/hazard 403, hash-only storage, member-only registration, reuse/revoke/expiry failure
+PASS inventory/realtime/correction: CAS inbound/search, all-role active A1 correction, actual audit actors, auth/state/version/no-op guards, structured private audit, summary-only public audit, cross-owner move, discard, two clients
+PASS storage locations: legacy C rejected; C1/C2/G1/G2 direct inbound/query; illegal single-location shelves rejected; A↔C1 movement
+PASS proxy inbound: normalized CAS retained through C1 approval, C2 shelf rejection, pending scopes, authorization/version conflicts, reject/withdraw, realtime
+PASS purchase state machine: four-class matrix, super-only urgent first stage, hazardous second-stage defer/edit/approve, reject/withdraw
+PASS purchase tasks: server summaries, role-specific approval/procurement queues, hazardous/nonhazardous routing
+PASS dangerous-goods routing: normal/urgent catalogs and hazardous buyer queue
+PASS weekly archive rollover: approval membership, current empty week, descending historical statistics
+PASS purchased lifecycle: active-queue removal plus cross-week archive and purchased retention
+PASS approved withdrawal: permissions, reason, version, audit, recipients, realtime, queue counts and weekly retention
+PASS preferences/audit: future category blocked while inventory and immutable public audit remain
+PASS account deletion: login identity/private-state removal, retained historical names/rows/FKs, safe realtime/disconnect, username reuse, guards, demo/non-demo, concurrent idempotence
+ACCEPTANCE OK (83 audit entries verified)
+(node:21704) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+```
+
+Exit code: 0
+
+### V1.10 benchmark
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+node server/dist/server/scripts/performance-benchmark.js
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+{
+  "context": "current-machine regression only; not a claim of target-server equivalence",
+  "database": {
+    "temporaryFile": true,
+    "journalMode": "WAL",
+    "seeded": {
+      "auditRows": 1200,
+      "purchaseRows": 600
+    }
+  },
+  "endpoints": [
+    {
+      "name": "health",
+      "runs": 100,
+      "p50Ms": 15.44,
+      "p95Ms": 16.39,
+      "responseBytes": 15,
+      "rowCount": 1
+    },
+    {
+      "name": "audit",
+      "runs": 30,
+      "p50Ms": 15.08,
+      "p95Ms": 16.6,
+      "responseBytes": 106613,
+      "rowCount": 500
+    },
+    {
+      "name": "purchases",
+      "runs": 30,
+      "p50Ms": 13.77,
+      "p95Ms": 18.31,
+      "responseBytes": 192015,
+      "rowCount": 500
+    }
+  ],
+  "concurrency": {
+    "requests": 20,
+    "errors": 0,
+    "elapsedMs": 18.77
+  },
+  "rss": {
+    "bytes": 98070528,
+    "megabytes": 93.53
+  },
+  "thresholds": {
+    "p95BelowMs": 200,
+    "rssBelowMegabytes": 250,
+    "passed": true,
+    "failures": []
+  }
+}
+(node:37856) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+```
+
+Exit code: 0
+
+### V1.10 bundle-guard
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+node .tmp/bundle-guard.cjs
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+{
+  "files": [
+    "index-DrQHZUtK.js"
+  ],
+  "requiredReasonLabel": true,
+  "nativePromptConfirmCalls": 0,
+  "passed": true
+}
+
+```
+
+Exit code: 0
+
+### V1.10 reproducible verification helpers
+
+Temporary helper source (recreate .tmp/verify.cjs and .tmp/bundle-guard.cjs when replaying the commands above):
+
+```js
+const { spawnSync } = require('node:child_process');
+const { appendFileSync, mkdirSync } = require('node:fs');
+const { resolve } = require('node:path');
+const [phase, command] = process.argv.slice(2);
+const temp = resolve('verification-temp'); mkdirSync(temp, { recursive: true });
+const result = spawnSync(command, { shell: true, encoding: 'utf8', env: { ...process.env, TEMP: temp, TMP: temp, NO_COLOR: '1' }, maxBuffer: 30 * 1024 * 1024 });
+const output = result.stdout + result.stderr;
+const fence = String.fromCharCode(96).repeat(3);
+appendFileSync('docs/TDD_EVIDENCE.md', ['', '### V1.10 ' + phase, '', 'Command (TEMP/TMP=verification-temp; NO_COLOR=1):', '', fence + 'text', command, fence, '', 'Raw stdout followed by raw stderr:', '', fence + 'text', output, fence, '', 'Exit code: ' + result.status, ''].join(String.fromCharCode(10)));
+process.stdout.write(output); process.exitCode = result.status ?? 1;
+```
+
+```js
+const fs = require('node:fs');
+const ts = require('typescript');
+const assert = require('node:assert/strict');
+const files = fs.readdirSync('client/dist/assets').filter(file => file.endsWith('.js'));
+let reason = false; let nativeCalls = 0;
+for (const file of files) {
+  const source = fs.readFileSync('client/dist/assets/' + file, 'utf8');
+  reason ||= source.includes('撤销原因（必填）');
+  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  function visit(node) {
+    if (ts.isCallExpression(node)) {
+      const expression = node.expression;
+      const name = ts.isIdentifier(expression) ? expression.text : ts.isPropertyAccessExpression(expression) ? expression.name.text : ts.isElementAccessExpression(expression) && ts.isStringLiteral(expression.argumentExpression) ? expression.argumentExpression.text : '';
+      if (name === 'prompt' || name === 'confirm') nativeCalls++;
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(ast);
+}
+assert(files.length > 0); assert(reason); assert.equal(nativeCalls, 0);
+console.log(JSON.stringify({ files, requiredReasonLabel: reason, nativePromptConfirmCalls: nativeCalls, passed: true }, null, 2));
+```
+
+### V1.10 final verification snapshot — 2026-09-14
+
+- Focused RED: 9 files, 44 failed / 25 passed. Production code was untouched until the complete command/output was appended above.
+- Focused GREEN: same command, 9 files, 69/69 passed (28 new server cases, 19 new client cases).
+- npm test: 60 files, 257/257 passed. The first full attempt's temporary dot-directory issue and raw failed output remain recorded above; the non-dot temporary directory resolved it with no source or assertion changes.
+- npm run lint: exit 0.
+- npm run build: exit 0; 82 client modules; JS 306.38 kB / gzip 92.34 kB.
+- npm run acceptance: exit 0; PASS approved withdrawal; ACCEPTANCE OK (83 audit entries verified). The first acceptance attempt compared SQLite null-prototype rows against plain objects. The new helper now maps rows to plain objects, preserving every expected recipient/title. All existing assertions before and after the new block are unchanged.
+- node server/dist/server/scripts/performance-benchmark.js: exit 0; temporary WAL database, 1,200 audit / 600 purchase rows. Health/audit/purchases p95 = 16.39/16.60/18.31 ms; RSS 93.53 MB; 20 concurrent requests, 0 errors; thresholds passed.
+- Production bundle guard: required reason label present; prompt/confirm call expressions = 0; exit 0. Source for replay is included above.
+- git diff --check: raw result appended below after documentation updates.
+
+Capability evidence uses explicit independent role sets and exact action lists: approved own mine=['withdraw']; approved permitted procurement=['purchased','withdraw']; approved other member procurement=['purchased']; all/catalog=[]; pending/deferred own mine=['edit','withdraw']. The only existing client test changes are the two authorized procurement expectations and the added non-owner member negative assertion. Tests also check exact legacy notification text/categories/recipients and audit details, reason boundaries, stale writes, queue counts and weekly retention.
+
+All task edits are limited to the requested files. No dependency, lockfile, build configuration, database DDL, migration or unrelated production module changes. Single writer; no commit, push or tag. No service started on port 3000; tests and acceptance use in-memory databases and system-assigned temporary ports, and benchmark uses a deleted temporary database. TEMP/TMP stays inside this working directory. No persistent or remote database was accessed. No independent review is claimed. Outstanding verification exception: section 5 git diff --check is not clean because the exact RED output required by sections 3/4 contains trailing whitespace. Raw output is preserved without whitespace normalization; no checker configuration is weakened.
+
+### V1.10 diff-check
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+git diff --check
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+docs/TDD_EVIDENCE.md:2884: trailing whitespace.
++- Expected:
+docs/TDD_EVIDENCE.md:2889: trailing whitespace.
+++ Received:
+docs/TDD_EVIDENCE.md:2919: trailing whitespace.
++     38|
+docs/TDD_EVIDENCE.md:3010: trailing whitespace.
++     59|
+warning: in the working copy of 'client/src/purchase-action-dialog.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/purchase-tasks-ui.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/purchase-tasks-ui.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/TDD_EVIDENCE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/scripts/acceptance.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/src/purchases.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'shared/validation.ts', LF will be replaced by CRLF the next time Git touches it
+
+```
+
+Exit code: 2
+
+Final exception to an all-GREEN verification matrix: git diff --check exits 2 (as captured above), flagging four verbatim RED output lines. Its verbatim diagnostic output introduces four additional flagged lines. A final read-only recheck reports those eight evidence-document lines only. Sections 3/4 require exact raw output, so these bytes have been retained; section 5 does not have a clean whitespace result. No production or test source whitespace error was reported. All other requested checks passed.
+
+Cleanup limitation: automatic approval review rejected removal of .tmp and verification-temp, giving only 'blocked by policy'. These two local temporary directories remain with the two verification helpers and Node compile caches (678 cache files); no database files remain. Production, test and release-document edits are limited to the requested files, with these temporary verification artifacts additionally present. No commit, push or tag was performed.
+
+### V1.10 invite-code copy fix
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+npx vitest run client/src/invite-copy.test.tsx client/src/invite-management.test.tsx
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+
+ RUN  v3.2.7 D:/hermes/worktrees/lab-chemical-manager-v1-10-approved-withdraw
+
+ ✓ client/src/invite-management.test.tsx (4 tests) 25ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 passed (4)
+   Start at  11:51:17
+   Duration  697ms (transform 86ms, setup 0ms, collect 132ms, tests 25ms, environment 0ms, prepare 136ms)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  client/src/invite-copy.test.tsx [ client/src/invite-copy.test.tsx ]
+Error: Cannot find module './clipboard.js' imported from 'D:/hermes/worktrees/lab-chemical-manager-v1-10-approved-withdraw/client/src/invite-copy.test.tsx'
+ ❯ client/src/invite-copy.test.tsx:4:1
+      2| import { renderToStaticMarkup } from 'react-dom/server';
+      3| import type { ReactElement } from 'react';
+      4| import { copyText } from './clipboard.js';
+       | ^
+      5| import { GeneratedInviteNotice, inviteCopyMessage } from './invite-man…
+      6| import type { CreatedRegistrationInvite } from './types.js';
+
+Caused by: Error: Failed to load url ./clipboard.js (resolved id: ./clipboard.js) in D:/hermes/worktrees/lab-chemical-manager-v1-10-approved-withdraw/client/src/invite-copy.test.tsx. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22739:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+```
+
+Exit code: 1
+
+### V1.10 invite-code copy GREEN
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+npx vitest run client/src/invite-copy.test.tsx client/src/invite-management.test.tsx
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+
+ RUN  v3.2.7 D:/hermes/worktrees/lab-chemical-manager-v1-10-approved-withdraw
+
+ ✓ client/src/invite-copy.test.tsx (10 tests) 23ms
+ ✓ client/src/invite-management.test.tsx (4 tests) 26ms
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  11:51:53
+   Duration  661ms (transform 102ms, setup 0ms, collect 230ms, tests 49ms, environment 0ms, prepare 128ms)
+
+
+```
+
+Exit code: 0
+
+Line-ending spaces were normalized on the seven specified historical transcript lines for the whitespace check; transcript content is unchanged.
+
+### V1.10 invite-copy full tests
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+npm test
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+
+> lab-chemical-manager-v1@1.0.0 test
+> vitest run
+
+
+ RUN  v3.2.7 D:/hermes/worktrees/lab-chemical-manager-v1-10-approved-withdraw
+
+ ✓ server/test/purchase-weekly-api.test.ts (4 tests) 1630ms
+   ✓ weekly normal purchase catalog APIs > always returns an empty current week and permits only normal/super admins  636ms
+   ✓ weekly normal purchase catalog APIs > serves current or specified archived membership, retaining purchased and excluding urgent/hazardous rows  367ms
+   ✓ weekly normal purchase catalog APIs > rejects non-Mondays, impossible/loose dates, and repeated week queries with a Chinese 400  341ms
+ ✓ server/test/password-recovery-request.test.ts (5 tests) 1658ms
+   ✓ public password recovery request > issues a seven-day 32-byte HttpOnly cookie and commits only a digest plus safe admin actions  397ms
+   ✓ public password recovery request > adds Secure to both issue and clear cookies only when configured  542ms
+ ✓ server/test/purchase-tasks.test.ts (2 tests) 1662ms
+   ✓ role-specific purchase task queues > derives approval and procurement summaries from server-side role queries  996ms
+   ✓ role-specific purchase task queues > filters procurement tasks by a strictly validated bound request type  665ms
+ ✓ server/test/inventory.test.ts (4 tests) 1758ms
+   ✓ inventory vertical slice > supports C1 direct inbound, strict C queries, and bidirectional A/B to C moves  621ms
+   ✓ inventory vertical slice > persists inbound stock in its shelf with atomic audit and routed messages  311ms
+   ✓ inventory vertical slice > locks direct inbound ownership to the authenticated user and rejects legacy owner overrides  403ms
+   ✓ inventory vertical slice > moves another member’s chemical, discards without deleting, and rejects invalid shelf data  422ms
+ ✓ server/test/password-reset-admin.test.ts (5 tests) 1992ms
+   ✓ authenticated password reset request queue > is limited to normal/super admins, independent of preferences, and returns only safe pending/appealed identity data  642ms
+   ✓ authenticated password reset request queue > commits approvals/rejections with reviewer, audit, subject notification, realtime, and matching-cookie states  407ms
+   ✓ authenticated password reset request queue > requires a rejection explanation and allows exactly one version/state-protected concurrent decision  363ms
+   ✓ authenticated password reset request queue > rolls back the decision and audit when subject notification persistence fails  303ms
+ ✓ server/test/password-recovery-public.test.ts (5 tests) 2113ms
+   ✓ public password recovery lookup > returns only the matching browser state and never reveals another browser request  384ms
+   ✓ public password recovery lookup > uses only one active non-deleted name match and handles expiry without exposing details  312ms
+   ✓ public password change with current password > atomically changes the password, revokes sessions and recovery authority, and writes a secret-free audit  590ms
+   ✓ public password change with current password > validates the new password and gives the same generic error for a missing name or wrong current password  337ms
+   ✓ public password change with current password > rolls back password and session changes when the audit insert fails  488ms
+ ✓ server/test/registration-invites-api.test.ts (4 tests) 2163ms
+   ✓ registration invite generation and scoped listing > enforces the complete role matrix and a strict empty creation body  653ms
+   ✓ registration invite generation and scoped listing > returns plaintext once, writes only safe audit data, scopes normal admins to their own rows, and lets super admins list all  496ms
+   ✓ registration invite revocation > enforces ownership, super-admin override, active status, and optimistic versions without leaking plaintext  528ms
+   ✓ registration invite revocation > returns 409 for expired and used invites  484ms
+ ✓ server/test/realtime.test.ts (6 tests) 2345ms
+   ✓ authenticated Socket.IO realtime > delivers one committed change to two authenticated clients without refresh  502ms
+   ✓ authenticated Socket.IO realtime > broadcasts a committed detail correction to every online user with a summary-only audit event  390ms
+   ✓ authenticated Socket.IO realtime > broadcasts inbound request creation and atomic approval changes  377ms
+   ✓ authenticated Socket.IO realtime > broadcasts safe invite creation and revocation changes without plaintext  374ms
+   ✓ authenticated Socket.IO realtime > broadcasts safe invite consumption after registration commits  459ms
+ ✓ server/test/registration.test.ts (7 tests) 2471ms
+   ✓ self-service member registration > atomically creates a hashed member, session, public audit, notification, and compatible cookie  423ms
+   ✓ self-service member registration > honors super-admin account notification preferences  383ms
+   ✓ self-service member registration > rejects confirmation mismatch, role injection, short passwords, and invalid usernames without side effects  301ms
+   ✓ self-service member registration > returns a Chinese 409 conflict for a duplicate username  375ms
+   ✓ self-service member registration > uses one generic Chinese error for nonexistent, malformed, expired, revoked, and used invitations, while missing/empty codes are 400  364ms
+   ✓ self-service member registration > rolls back user, invite, session, audit, and notification when invite consumption fails after user insertion  315ms
+   ✓ self-service member registration > allows exactly one of two concurrent registrations to consume a single invitation  304ms
+ ✓ server/test/inventory-correction.test.ts (6 tests) 2484ms
+   ✓ stored chemical detail correction > lets non-owner member Bob correct Alice's active A1 chemical and records Bob as the audit actor  440ms
+   ✓ stored chemical detail correction > lets the owner change only detail fields and keeps structured before/after server-side behind a public summary  335ms
+   ✓ stored chemical detail correction > allows every authenticated role on active A1 while preserving auth, strict-field, CAS-clearing, and discarded guards  745ms
+   ✓ stored chemical detail correction > returns 400 for a normalized no-op and 409 for stale or concurrent versions without extra audits  316ms
+   ✓ stored chemical detail correction > commits before broadcasting the existing inventory revision event and exposes no structured audit in realtime  325ms
+   ✓ stored chemical detail correction > rolls back the chemical and emits nothing when structured audit persistence fails  321ms
+ ✓ server/test/password-recovery-appeal-reset.test.ts (7 tests) 2680ms
+   ✓ public password recovery appeal > reopens the matching rejected request with safe audit, admin notification, realtime, and no purchase task  439ms
+   ✓ public password recovery appeal > validates reason, denies missing/wrong cookies generically, and permits only one appeal transition  309ms
+   ✓ public approved password reset > atomically consumes matching approved authority, changes password, revokes sessions, clears cookie, audits, and emits safely  552ms
+   ✓ public approved password reset > validates passwords, denies missing/wrong cookies generically, and rejects wrong state or expiry without changing password  347ms
+   ✓ public approved password reset > allows one concurrent consumption and rejects token reuse  317ms
+   ✓ public approved password reset > rolls back password, sessions, request consumption, and audit together  469ms
+ ✓ server/test/inbound-requests.test.ts (6 tests) 2824ms
+   ✓ proxy inbound create and approval > approves a C1 proxy inbound request and rejects C2 before creating a request  558ms
+   ✓ proxy inbound create and approval > creates only a pending request scoped to requester/target, then atomically approves it into stock  559ms
+   ✓ proxy inbound create and approval > rejects self-targeting and disabled targets  404ms
+   ✓ proxy inbound create and approval > keeps the incoming queue visible when proxy inbound messages are disabled  406ms
+   ✓ proxy inbound rejection and withdrawal > lets only the target reject a pending request without creating stock, then notifies and audits  438ms
+   ✓ proxy inbound rejection and withdrawal > lets only the requester withdraw a pending request without creating stock, then notifies and audits  457ms
+ ✓ server/test/database-v19-upgrade.test.ts (3 tests) 889ms
+   ✓ V1.9 storage/CAS schema and populated V1.8 upgrade > preserves every populated V1.8 business row except C→C1 and new null CAS, including history and custom indexes  424ms
+   ✓ V1.9 storage/CAS schema and populated V1.8 upgrade > rolls back C/CAS table work and movement rewrites while restoring foreign keys on failure  456ms
+ ✓ server/test/database-acid-cabinet.test.ts (2 tests) 636ms
+   ✓ V1.4 A/B-only direct V1.9 migration > preserves every legacy business value/FK/index and is idempotent while adding null CAS and all new locations  386ms
+ ✓ server/test/bounded-lists.test.ts (3 tests) 1155ms
+   ✓ bounded high-volume list queries > returns at most the newest 500 audit rows ordered by id descending  356ms
+   ✓ bounded high-volume list queries > caps purchases all/mine at 500 while leaving complete task and catalog semantics visible  451ms
+   ✓ bounded high-volume list queries > keeps 500 notification rows but obtains unreadCount from an independent COUNT  347ms
+ ✓ server/test/inventory-cas.test.ts (3 tests) 1126ms
+   ✓ CAS in direct and proxy inbound > normalizes optional direct-inbound CAS to string/null and does not make it unique  385ms
+   ✓ CAS in direct and proxy inbound > rejects malformed and wrong-check-digit CAS at both inbound boundaries with Chinese errors  332ms
+   ✓ CAS in direct and proxy inbound > stores normalized CAS on a pending request and transfers it unchanged on approval  408ms
+ ✓ server/test/database-weekly-archives.test.ts (1 test) 315ms
+   ✓ weekly purchase archive migration > adds only the archive table and idempotently backfills eligible V1.3 rows without changing legacy data  314ms
+ ✓ server/test/purchases.test.ts (2 tests) 1029ms
+   ✓ purchase request state machine > lets normal admins decide normal requests while enforcing comments and optimistic versions  476ms
+   ✓ purchase request state machine > restricts urgent approval to super admins and owner-only editing/withdrawal  551ms
+ ✓ client/src/purchase-approved-withdraw-ui.test.tsx (19 tests) 110ms
+ ✓ server/test/database-password-recovery.test.ts (2 tests) 82ms
+ ✓ server/test/purchase-archive-membership.test.ts (2 tests) 1099ms
+   ✓ approval-time weekly archive membership > archives only approved normal nonhazardous requests using their successful decision time  703ms
+   ✓ approval-time weekly archive membership > rolls back approval, audit, and notifications when archive insertion fails  395ms
+ ✓ server/test/purchased.test.ts (2 tests) 1465ms
+   ✓ approved to purchased transition > enforces hazardous/nonhazardous roles, approved state, and optimistic versions  819ms
+   ✓ approved to purchased transition > routes approval tasks, broadcasts completion, notifies the applicant, audits it, and removes it only from active queues  645ms
+ ✓ server/test/registration-invites-storage.test.ts (2 tests) 558ms
+ ✓ server/test/performance-database.test.ts (2 tests) 78ms
+ ✓ server/test/inventory-cas-search.test.ts (2 tests) 775ms
+   ✓ inventory CAS search > adds CAS matching while retaining name and specification matching  415ms
+   ✓ inventory CAS search > keeps a null-CAS record searchable/viewable and makes a later CAS supplement searchable  359ms
+ ✓ server/test/deleted-user-exclusion.test.ts (1 test) 537ms
+   ✓ deleted user exclusions > treats an active tombstone as unavailable to every auth, member, account, target, and recipient query  537ms
+ ✓ server/test/auth.test.ts (2 tests) 821ms
+   ✓ authentication and server-side roles > logs in with an HttpOnly cookie and rejects invalid credentials  426ms
+   ✓ authentication and server-side roles > enforces account administration on the server  393ms
+ ✓ server/test/routing.test.ts (2 tests) 1052ms
+   ✓ catalog and notification routing > routes approved normal, urgent, and hazardous requests to the correct catalogs  708ms
+   ✓ catalog and notification routing > notification category switches block only future messages, not audit or business data  343ms
+ ✓ server/test/account-deletion.test.ts (5 tests) 4124ms
+   ✓ DELETE /api/users/:id > allows only super admins and rejects self, missing, and already deleted targets  490ms
+   ✓ DELETE /api/users/:id > returns 409 when a stale authenticated actor leaves the target as the last active super admin  1743ms
+   ✓ DELETE /api/users/:id > irreversibly removes a demo login identity while retaining its display name and permits admin reuse  718ms
+   ✓ DELETE /api/users/:id > preserves the original display name across business history while registration reuses the removed username  747ms
+   ✓ DELETE /api/users/:id > serializes concurrent deletion so a non-demo login identity is removed exactly once  424ms
+ ✓ server/test/database-account-deletion.test.ts (2 tests) 56ms
+ ✓ server/test/purchase-approval-matrix-v18.test.ts (7 tests) 4329ms
+   ✓ V1.8 corrected purchase approval model > assigns the four request classes to their exact initial stage and notification audience  440ms
+   ✓ V1.8 corrected purchase approval model > routes every pending-stage modification to the same corrected approval audience  398ms
+   ✓ V1.8 corrected purchase approval model > enforces the complete role-by-request-class first-decision matrix with server-side 403s  964ms
+   ✓ V1.8 corrected purchase approval model > exposes only the correct stage in each role queue, including hazardous-buyer approval navigation data  690ms
+   ✓ V1.8 corrected purchase approval model > keeps urgent hazardous approval two-stage and creates procurement work only after hazardous review  582ms
+   ✓ V1.8 corrected purchase approval model > maps defer/edit back to the same approval stage and supports legacy normal-hazardous deferred rows  752ms
+   ✓ V1.8 corrected purchase approval model > cannot gain urgent hazardous-review authority by editing a normal hazardous request  502ms
+ ✓ client/src/purchase-tasks-ui.test.tsx (6 tests) 45ms
+ ✓ client/src/purchase-action-dialog.test.tsx (4 tests) 17ms
+ ✓ client/src/invite-management.test.tsx (4 tests) 26ms
+ ✓ client/src/invite-copy.test.tsx (10 tests) 28ms
+ ✓ client/src/inventory-action-dialogs.test.tsx (4 tests) 14ms
+ ✓ client/src/inventory-forms.test.tsx (5 tests) 15ms
+ ✓ server/test/static-cache.test.ts (1 test) 125ms
+ ✓ client/src/audit-view.test.tsx (1 test) 18ms
+ ✓ client/src/password-reset-admin-ui.test.tsx (5 tests) 32ms
+ ✓ client/src/chemical-correction-dialog.test.tsx (7 tests) 48ms
+ ✓ client/src/purchase-approval-ui-v18.test.tsx (5 tests) 22ms
+ ✓ client/src/App.test.tsx (8 tests) 26ms
+ ✓ client/src/purchase-weekly-ui.test.tsx (4 tests) 9ms
+ ✓ client/src/action-dialog.test.tsx (3 tests) 10ms
+ ✓ client/src/password-recovery-ui.test.tsx (4 tests) 19ms
+ ✓ client/src/account-action-dialog.test.tsx (5 tests) 24ms
+ ✓ client/src/inbound-requests-ui.test.tsx (5 tests) 24ms
+ ✓ server/test/cabinet-validation.test.ts (2 tests) 13ms
+ ✓ client/src/role-labels.test.tsx (2 tests) 7ms
+ ✓ client/src/native-dialog-guard.test.tsx (1 test) 5ms
+ ✓ client/src/inventory-requests.test.tsx (3 tests) 9ms
+ ✓ client/src/purchase-view.test.tsx (5 tests) 4ms
+ ✓ server/test/purchase-weeks.test.ts (4 tests) 6ms
+ ✓ client/src/realtime-events.test.tsx (3 tests) 5ms
+ ✓ client/src/notification-filter.test.tsx (2 tests) 2ms
+ ✓ server/test/cabinets.test.ts (2 tests) 4ms
+ ✓ server/test/cas-validation.test.ts (4 tests) 4ms
+ ✓ client/src/purchase-status.test.tsx (2 tests) 3ms
+ ✓ server/test/performance-benchmark.test.ts (3 tests) 3ms
+ ✓ server/test/purchase-approved-withdraw.test.ts (28 tests) 14861ms
+   ✓ approved withdrawal specification 1 and 3.1 > applicant can withdraw own approved purchase, hazardous=false  655ms
+   ✓ approved withdrawal specification 1 and 3.1 > applicant can withdraw own approved purchase, hazardous=true  575ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {}  552ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {"comment":""}  583ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects missing/blank reason without writes: {"comment":" \n "}  584ms
+   ✓ approved withdrawal specification 1 and 3.1 > validates trimmed maximum length and strict schema  625ms
+   ✓ approved withdrawal specification 1 and 3.1 > member-b hazardous=false => 403  595ms
+   ✓ approved withdrawal specification 1 and 3.1 > member-b hazardous=true => 403  589ms
+   ✓ approved withdrawal specification 1 and 3.1 > admin hazardous=false => 200  572ms
+   ✓ approved withdrawal specification 1 and 3.1 > admin hazardous=true => 403  490ms
+   ✓ approved withdrawal specification 1 and 3.1 > hazard hazardous=false => 403  469ms
+   ✓ approved withdrawal specification 1 and 3.1 > hazard hazardous=true => 200  472ms
+   ✓ approved withdrawal specification 1 and 3.1 > teacher hazardous=false => 200  455ms
+   ✓ approved withdrawal specification 1 and 3.1 > teacher hazardous=true => 200  470ms
+   ✓ approved withdrawal specification 1 and 3.1 > terminal purchased returns conflict for owner and other actors  501ms
+   ✓ approved withdrawal specification 1 and 3.1 > terminal rejected returns conflict for owner and other actors  482ms
+   ✓ approved withdrawal specification 1 and 3.1 > terminal withdrawn returns conflict for owner and other actors  469ms
+   ✓ approved withdrawal specification 1 and 3.1 > rejects stale version without audit or notifications  467ms
+   ✓ approved withdrawal specification 1 and 3.1 > excludes disabled preferences, inactive recipients and self even when owner is a buyer: false  565ms
+   ✓ approved withdrawal specification 1 and 3.1 > excludes disabled preferences, inactive recipients and self even when owner is a buyer: true  530ms
+   ✓ approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: false normal  577ms
+   ✓ approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: false urgent  550ms
+   ✓ approved withdrawal specification 1 and 3.1 > removes active queues and counts but retains weekly membership: true normal  531ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy pending_normal permission, no reason, audit and notifications  495ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy pending_super permission, no reason, audit and notifications  503ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy pending_hazardous permission, no reason, audit and notifications  533ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy deferred permission, no reason, audit and notifications  514ms
+   ✓ approved withdrawal specification 1 and 3.1 > preserves legacy deferred_hazardous permission, no reason, audit and notifications  455ms
+
+ Test Files  61 passed (61)
+      Tests  267 passed (267)
+   Start at  11:52:18
+   Duration  15.94s (transform 2.10s, setup 0ms, collect 18.77s, tests 61.45s, environment 11ms, prepare 6.21s)
+
+(node:31872) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34784) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10832) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35500) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22356) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24420) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16548) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26596) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37212) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35704) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35052) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27704) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3932) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37544) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:36808) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37544) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7756) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27500) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33740) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/test/registration.test.ts > self-service member registration > rolls back user, invite, session, audit, and notification when invite consumption fails after user insertion
+Error: forced consumption failure
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\system.ts:94:98
+    at transaction (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\database.ts:177:19)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\system.ts:86:19
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\http.ts:18:79
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at next (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:117:3)
+    at handle (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:435:11)
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:295:15 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+
+(node:34296) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11204) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33388) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/test/inventory-correction.test.ts > stored chemical detail correction > rolls back the chemical and emits nothing when structured audit persistence fails
+Error: forced correction audit failure
+    at insertAudit (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\domain.ts:9:30)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\inventory.ts:98:21
+    at transaction (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\database.ts:177:19)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\inventory.ts:90:23
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\http.ts:18:79
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at next (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:117:3)
+    at handle (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:435:11)
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17) {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+
+(node:15804) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9040) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22952) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17500) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35824) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10956) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37204) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30920) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:36560) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/test/purchase-archive-membership.test.ts > approval-time weekly archive membership > rolls back approval, audit, and notifications when archive insertion fails
+Error: archive failed
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\purchases.ts:279:118
+    at transaction (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\database.ts:177:19)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\purchases.ts:272:23
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\server\src\http.ts:18:79
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at next (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\route.js:117:3)
+    at handle (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:435:11)
+    at Layer.handleRequest (D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\lib\layer.js:152:17)
+    at D:\hermes\worktrees\lab-chemical-manager-v1-10-approved-withdraw\node_modules\router\index.js:295:15 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+
+(node:33860) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15852) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32196) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+```
+
+Exit code: 0
+
+### V1.10 invite-copy lint
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+npm run lint
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+
+> lab-chemical-manager-v1@1.0.0 lint
+> tsc -p server/tsconfig.json --noEmit && tsc -p client/tsconfig.json --noEmit
+
+
+```
+
+Exit code: 0
+
+### V1.10 invite-copy build
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+npm run build
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+
+> lab-chemical-manager-v1@1.0.0 build
+> npm run build:server && npm run build:client
+
+
+> lab-chemical-manager-v1@1.0.0 build:server
+> tsc -p server/tsconfig.json
+
+
+> lab-chemical-manager-v1@1.0.0 build:client
+> vite build --config client/vite.config.ts
+
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 83 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.44 kB │ gzip:  0.34 kB
+dist/assets/index-D-tHaa86.css   14.45 kB │ gzip:  3.91 kB
+dist/assets/index-BjsRJ0g2.js   307.32 kB │ gzip: 92.79 kB
+✓ built in 659ms
+
+```
+
+Exit code: 0
+
+### V1.10 invite-copy acceptance
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+npm run acceptance
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+
+> lab-chemical-manager-v1@1.0.0 acceptance
+> npm run build:server && node server/dist/server/scripts/acceptance.js
+
+
+> lab-chemical-manager-v1@1.0.0 build:server
+> tsc -p server/tsconfig.json
+
+PASS health: empty in-memory SQLite database returns 200
+PASS roles: five demo logins and server-side 403/200 authorization
+PASS password recovery: current-password change, HttpOnly hash-only request, cookie isolation, admin queue/decision, appeal, approved reset, session revocation, zero plaintext leakage
+PASS invite registration: admin generation, member/hazard 403, hash-only storage, member-only registration, reuse/revoke/expiry failure
+PASS inventory/realtime/correction: CAS inbound/search, all-role active A1 correction, actual audit actors, auth/state/version/no-op guards, structured private audit, summary-only public audit, cross-owner move, discard, two clients
+PASS storage locations: legacy C rejected; C1/C2/G1/G2 direct inbound/query; illegal single-location shelves rejected; A↔C1 movement
+PASS proxy inbound: normalized CAS retained through C1 approval, C2 shelf rejection, pending scopes, authorization/version conflicts, reject/withdraw, realtime
+PASS purchase state machine: four-class matrix, super-only urgent first stage, hazardous second-stage defer/edit/approve, reject/withdraw
+PASS purchase tasks: server summaries, role-specific approval/procurement queues, hazardous/nonhazardous routing
+PASS dangerous-goods routing: normal/urgent catalogs and hazardous buyer queue
+PASS weekly archive rollover: approval membership, current empty week, descending historical statistics
+PASS purchased lifecycle: active-queue removal plus cross-week archive and purchased retention
+PASS approved withdrawal: permissions, reason, version, audit, recipients, realtime, queue counts and weekly retention
+PASS preferences/audit: future category blocked while inventory and immutable public audit remain
+PASS account deletion: login identity/private-state removal, retained historical names/rows/FKs, safe realtime/disconnect, username reuse, guards, demo/non-demo, concurrent idempotence
+ACCEPTANCE OK (83 audit entries verified)
+(node:27488) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+```
+
+Exit code: 0
+
+### V1.10 invite-copy performance
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+node server/dist/server/scripts/performance-benchmark.js
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+{
+  "context": "current-machine regression only; not a claim of target-server equivalence",
+  "database": {
+    "temporaryFile": true,
+    "journalMode": "WAL",
+    "seeded": {
+      "auditRows": 1200,
+      "purchaseRows": 600
+    }
+  },
+  "endpoints": [
+    {
+      "name": "health",
+      "runs": 100,
+      "p50Ms": 15.44,
+      "p95Ms": 16.48,
+      "responseBytes": 15,
+      "rowCount": 1
+    },
+    {
+      "name": "audit",
+      "runs": 30,
+      "p50Ms": 15.17,
+      "p95Ms": 17.62,
+      "responseBytes": 106613,
+      "rowCount": 500
+    },
+    {
+      "name": "purchases",
+      "runs": 30,
+      "p50Ms": 14.75,
+      "p95Ms": 16.13,
+      "responseBytes": 192015,
+      "rowCount": 500
+    }
+  ],
+  "concurrency": {
+    "requests": 20,
+    "errors": 0,
+    "elapsedMs": 12.94
+  },
+  "rss": {
+    "bytes": 119648256,
+    "megabytes": 114.11
+  },
+  "thresholds": {
+    "p95BelowMs": 200,
+    "rssBelowMegabytes": 250,
+    "passed": true,
+    "failures": []
+  }
+}
+(node:32164) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+```
+
+Exit code: 0
+
+### V1.10 invite-copy bundle and byte guard
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+node .tmp/invite-round2-check.cjs
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+{
+  "files": [
+    "index-BjsRJ0g2.js"
+  ],
+  "fallback": true,
+  "affordance": true,
+  "requiredReasonLabel": true,
+  "nativePromptConfirmCalls": 0,
+  "byteIdenticalBaselineFiles": 129,
+  "passed": true
+}
+
+```
+
+Exit code: 0
+
+### V1.10 invite-copy diff-check
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+git diff --check
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+docs/TDD_EVIDENCE.md:4285: trailing whitespace.
+++     59|
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/invite-management.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/purchase-action-dialog.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/purchase-tasks-ui.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/purchase-tasks-ui.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/TDD_EVIDENCE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/scripts/acceptance.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/src/purchases.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'shared/validation.ts', LF will be replaced by CRLF the next time Git touches it
+
+```
+
+Exit code: 2
+
+The follow-up whitespace check found an additional historical line at 4285 and its new diagnostic echo; their line-ending spaces were also normalized without changing transcript content.
+
+### V1.10 invite-copy diff-check GREEN
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+git diff --check
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/invite-management.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/purchase-action-dialog.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/purchase-tasks-ui.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/purchase-tasks-ui.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/TDD_EVIDENCE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/scripts/acceptance.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/src/purchases.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'shared/validation.ts', LF will be replaced by CRLF the next time Git touches it
+
+```
+
+Exit code: 0
+
+### V1.10 invite-code copy final verification snapshot — 2026-09-14
+
+- Authoritative addendum read completely as UTF-8 before edits. New invite-copy tests were written before production changes; RED command and raw stdout/stderr are under V1.10 invite-code copy fix above (exit 1: missing clipboard module; existing 4 invite tests passed).
+- Focused GREEN: npx vitest run client/src/invite-copy.test.tsx client/src/invite-management.test.tsx — 2 files, 14/14 tests, exit 0. Ten new tests cover full-code API writes, absent/rejected API fallback, selectable hidden textarea, cleanup/restored selection, missing APIs, false/throw failure, exact messages and shared click handlers.
+- npm test: 61 files, 267/267 tests passed, exit 0; includes unchanged round-1 withdrawal tests and invite-management assertions.
+- npm run lint: exit 0. npm run build: exit 0; 83 client modules; production JS 307.32 kB / gzip 92.79 kB.
+- npm run acceptance: exit 0; ACCEPTANCE OK (83 audit entries verified), including approved withdrawal.
+- node server/dist/server/scripts/performance-benchmark.js: exit 0; health/audit/purchases p95 16.48/17.62/16.13 ms, RSS 114.11 MB, 20 concurrent requests, 0 errors; all thresholds passed. Temporary database removed by benchmark finally; current-machine result only.
+- Production bundle guard: fallback execCommand/textarea implementation and 点击复制邀请码 affordance present; prior required withdrawal-reason label present; native prompt/confirm call expressions 0; exit 0.
+- SHA-256 baseline guard: 129 existing files outside authorized editable files remain byte-identical, including all protected round-1 implementation/tests, existing invite-management tests, package manifest and lockfile.
+- git diff --check: exit 0 after normalizing the seven requested historical lines plus additional historical line 4285 and its diagnostic echo at 4909. Historical transcript text is preserved; earlier whitespace-failure snapshots are superseded by this round.
+- README and release notes include the invite-copy fix and updated verification status. No new dependencies, lockfile edits, DDL/migration changes, commit, push or tag; single writer. Verification used in-memory/deleted temporary databases and ephemeral ports, never port 3000; no persistent or remote database was accessed.
+- Real plain-HTTP LAN clipboard/paste end-to-end validation was deliberately not performed: assigned to the coordinator. localhost is a secure context and cannot establish that result. Coordinator must generate an invite over a non-localhost HTTP address, exercise code/button copying, and paste the full code; no real-LAN success is claimed here.
+- Existing temporary verification directories were retained; this round adds local evidence/baseline/guard helpers there. No candidate service remains running from this round.
+
+Reproducible production-bundle and protected-byte guard (.tmp/invite-round2-check.cjs; baseline hashes captured before this round’s edits):
+
+```js
+const fs = require('node:fs');
+const crypto = require('node:crypto');
+const assert = require('node:assert/strict');
+const ts = require('typescript');
+const baseline = JSON.parse(fs.readFileSync('.tmp/invite-round2-before.json', 'utf8').replace(/^﻿/, ''));
+const allowed = ['client/src/invite-management.tsx', 'docs/TDD_EVIDENCE.md', 'docs/RELEASE_NOTES_V1_10.md', 'README.md'];
+let unchanged = 0;
+for (const [path, hash] of Object.entries(baseline)) {
+  if (allowed.includes(path.split(String.fromCharCode(92)).join('/'))) continue;
+  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path)).digest('hex').toUpperCase(), hash, path + ' changed');
+  unchanged++;
+}
+const files = fs.readdirSync('client/dist/assets').filter(file => file.endsWith('.js'));
+let fallback = false; let affordance = false; let reason = false; let nativeCalls = 0;
+for (const file of files) {
+  const source = fs.readFileSync('client/dist/assets/' + file, 'utf8');
+  fallback ||= source.includes('execCommand') && source.includes('textarea');
+  affordance ||= source.includes('点击复制邀请码');
+  reason ||= source.includes('撤销原因（必填）');
+  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  function visit(node) {
+    if (ts.isCallExpression(node)) {
+      const expression = node.expression;
+      const name = ts.isIdentifier(expression) ? expression.text : ts.isPropertyAccessExpression(expression) ? expression.name.text : ts.isElementAccessExpression(expression) && ts.isStringLiteral(expression.argumentExpression) ? expression.argumentExpression.text : '';
+      if (name === 'prompt' || name === 'confirm') nativeCalls++;
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(ast);
+}
+assert(files.length > 0); assert(fallback); assert(affordance); assert(reason); assert.equal(nativeCalls, 0);
+console.log(JSON.stringify({ files, fallback, affordance, requiredReasonLabel: reason, nativePromptConfirmCalls: nativeCalls, byteIdenticalBaselineFiles: unchanged, passed: true }, null, 2));
+
+```
+
+### V1.10 invite-copy final diff-check
+
+Command (TEMP/TMP=verification-temp; NO_COLOR=1):
+
+```text
+git diff --check
+```
+
+Raw stdout followed by raw stderr:
+
+```text
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/invite-management.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/purchase-action-dialog.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/purchase-tasks-ui.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'client/src/purchase-tasks-ui.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/TDD_EVIDENCE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/scripts/acceptance.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/src/purchases.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'shared/validation.ts', LF will be replaced by CRLF the next time Git touches it
+
+```
+
+Exit code: 0

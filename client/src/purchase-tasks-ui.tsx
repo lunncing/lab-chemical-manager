@@ -10,6 +10,12 @@ export function canMarkPurchased(role: Role, hazardous: boolean): boolean {
   return role === 'super_admin' || (hazardous ? role === 'hazardous_buyer' : role === 'normal_admin');
 }
 
+export function canWithdrawApprovedPurchase(role: Role, purchase: Purchase, currentUserId: number): boolean {
+  if (purchase.status !== 'approved') return false;
+  if (purchase.applicant.id === currentUserId) return true;
+  return canMarkPurchased(role, purchase.hazardous);
+}
+
 type ApprovalStage = 'normal' | 'super' | 'hazardous';
 
 function purchaseApprovalStage(purchase: Purchase): ApprovalStage | null {
@@ -40,7 +46,7 @@ const tableCapabilities: Record<PurchaseViewMode, PurchaseAction[]> = {
   all: [],
   mine: ['edit', 'withdraw'],
   approvals: ['approved', 'deferred', 'rejected'],
-  procurement: ['purchased'],
+  procurement: ['purchased', 'withdraw'],
   catalog_normal: [],
   catalog_urgent: [],
   catalog_hazardous: [],
@@ -59,13 +65,18 @@ export function formatPurchaseCreatedAt(value: string | null | undefined): strin
   return new Intl.DateTimeFormat('zh-CN', { dateStyle: 'short', timeStyle: 'short' }).format(date);
 }
 
-function visibleActions(purchase: Purchase, mode: PurchaseViewMode, role: Role, currentUserId: number) {
+function visibleActions(purchase: Purchase, mode: PurchaseViewMode, role: Role, currentUserId: number): PurchaseAction[] {
   const capabilities = purchaseTableCapabilities(mode);
   if (mode === 'mine') {
+    if (purchase.applicant.id !== currentUserId) return [];
+    if (purchase.status === 'approved') return ['withdraw'];
     return purchase.applicant.id === currentUserId && ['pending_normal', 'pending_super', 'pending_hazardous', 'deferred', 'deferred_hazardous'].includes(purchase.status) ? capabilities : [];
   }
   if (mode === 'approvals') return canReviewPurchase(role, purchase) ? capabilities : [];
-  if (mode === 'procurement') return purchase.status === 'approved' ? capabilities : [];
+  if (mode === 'procurement') {
+    if (purchase.status !== 'approved') return [];
+    return canWithdrawApprovedPurchase(role, purchase, currentUserId) ? capabilities : ['purchased'];
+  }
   return [];
 }
 

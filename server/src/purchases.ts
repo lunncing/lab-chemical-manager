@@ -3,7 +3,7 @@ import type { Server as SocketServer } from 'socket.io';
 import type { Db } from './database.js';
 import { transaction } from './database.js';
 import { asyncRoute, type AuthedRequest, HttpError, parseBody, roleRequired } from './http.js';
-import { decisionSchema, purchaseCreateSchema, purchaseUpdateSchema, versionSchema } from './validation.js';
+import { decisionSchema, purchaseCreateSchema, purchaseUpdateSchema, purchaseWithdrawSchema, versionSchema } from './validation.js';
 import { eligibleUserIds, emitCommitted, insertAudit, insertNotifications } from './domain.js';
 import { beijingWeekStart, currentBeijingWeekStart, isValidWeekStart, weekEnd } from './purchase-weeks.js';
 import type { NotificationCategory, PurchaseStatus } from '../../shared/types.js';
@@ -193,9 +193,37 @@ export function purchasesRouter(db: Db, io: SocketServer): Router {
     emitCommitted(io, 'purchase:changed', committed.purchase, committed.audit, committed.notifications); res.json({ purchase: committed.purchase });
   }));
   router.post('/:id/withdraw', asyncRoute((request, res) => {
-    const req = request as AuthedRequest; const id = Number(req.params.id); const input = parseBody(versionSchema, req.body); const current = getPurchase(db, id);
-    if (current.applicant.id !== req.user.id) throw new HttpError(403, '只能撤销自己的申请', 'FORBIDDEN');
+    const req = request as AuthedRequest; const id = Number(req.params.id); const input = parseBody(purchaseWithdrawSchema, req.body); const current = getPurchase(db, id);
+    if (current.status === 'approved') {
+      const selfWithdraw = current.applicant.id === req.user.id;
+      if (!selfWithdraw && !canMarkPurchased(req.user.role, current.hazardous)) throw new HttpError(403, '只有申请人、对应采购人或老师可以撤销已通过的申请', 'FORBIDDEN');
+      const reason = input.comment;
+      if (!reason) throw new HttpError(400, '撤销已通过的申请必须填写原因', 'VALIDATION_ERROR');
+      const now = new Date().toISOString();
+      const committed = transaction(db, () => {
+        const result = db.prepare(`UPDATE purchases SET status='withdrawn',withdrawn_at=?,version=version+1,updated_at=? WHERE id=? AND status='approved' AND version=?`).run(now, now, id, input.version);
+        if (!result.changes) throw new HttpError(409, '申请已被其他人修改', 'CONFLICT');
+        const purchase = getPurchase(db, id);
+        const audit = insertAudit(db, { actorId: req.user.id, action: 'purchase_withdraw_approved', objectType: 'purchase', objectId: id,
+          summary: `撤销已通过的采购申请：${purchase.chemicalName}（原因：${reason}）`,
+          details: { fromStatus: 'approved', status: 'withdrawn', reason, selfWithdraw } }, now);
+        const category: NotificationCategory = purchase.hazardous ? 'hazardous' : 'approval';
+        const roles = purchase.hazardous ? `u.role IN ('hazardous_buyer','super_admin')` : `u.role IN ('normal_admin','super_admin')`;
+        const notifications = insertNotifications(db, {
+          userIds: eligibleUserIds(db, category, `${roles} AND u.id<>?`, [req.user.id]), category, title: '已通过的采购申请被撤销',
+          body: `${req.user.displayName} 撤销了已通过的采购申请：${purchase.chemicalName}（原因：${reason}）`, objectType: 'purchase', objectId: id,
+        }, now);
+        if (!selfWithdraw) notifications.push(...insertNotifications(db, {
+          userIds: eligibleUserIds(db, 'approval', 'u.id=? AND u.id<>?', [purchase.applicant.id, req.user.id]), category: 'approval', title: '采购申请已撤销',
+          body: `${req.user.displayName} 撤销了您已通过的采购申请：${purchase.chemicalName}（原因：${reason}）`, objectType: 'purchase', objectId: id,
+        }, now));
+        return { purchase, audit, notifications };
+      });
+      emitCommitted(io, 'purchase:changed', committed.purchase, committed.audit, committed.notifications); res.json({ purchase: committed.purchase });
+      return;
+    }
     if (!['pending_normal', 'pending_super', 'pending_hazardous', 'deferred', 'deferred_hazardous'].includes(String(current.status))) throw new HttpError(409, '当前状态不能撤销', 'CONFLICT');
+    if (current.applicant.id !== req.user.id) throw new HttpError(403, '只能撤销自己的申请', 'FORBIDDEN');
     const stage = approvalStage(current);
     if (!stage) throw new HttpError(409, '当前状态不能撤销', 'CONFLICT');
     const pendingStatus: PurchaseStatus = stage === 'super' ? 'pending_super' : stage === 'hazardous' ? 'pending_hazardous' : 'pending_normal';

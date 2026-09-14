@@ -33,7 +33,7 @@ describe('purchase task UI', () => {
     expect(purchaseTableCapabilities('catalog_hazardous')).toEqual([]);
     expect(purchaseTableCapabilities('mine')).toEqual(['edit', 'withdraw']);
     expect(purchaseTableCapabilities('approvals')).toEqual(['approved', 'deferred', 'rejected']);
-    expect(purchaseTableCapabilities('procurement')).toEqual(['purchased']);
+    expect(purchaseTableCapabilities('procurement')).toEqual(['purchased', 'withdraw']);
   });
 
   it('omits the operation column for all/catalog and renders only mode-specific actions elsewhere', () => {
@@ -56,7 +56,9 @@ describe('purchase task UI', () => {
     const approvedPurchase = { ...purchase, status: 'approved' as const };
     const procurement = render('procurement', approvedPurchase);
     expect(procurement).toContain('已采购');
-    expect(procurement).not.toMatch(/<button[^>]*>通过<\/button>/); expect(procurement).not.toContain('修改'); expect(procurement).not.toContain('撤销');
+    expect(procurement).not.toMatch(/<button[^>]*>通过<\/button>/); expect(procurement).not.toContain('修改'); expect(procurement).toContain('撤销');
+    const memberProcurement = renderToStaticMarkup(<PurchaseTable purchases={[approvedPurchase]} mode="procurement" role="member" currentUserId={9} empty="空" onAction={() => undefined} />);
+    expect(memberProcurement).not.toContain('撤销');
   });
 
   it('shows a Chinese submission date after applicant in every table mode and safely handles invalid values', () => {

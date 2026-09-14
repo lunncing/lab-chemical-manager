@@ -101,3 +101,7 @@ export const decisionSchema = z.object({ decision: z.enum(['approved', 'deferred
 export const versionSchema = z.object({ version: z.number().int().positive() }).strict();
 export const registrationInviteCreateSchema = z.object({}).strict();
 export const preferencesSchema = z.object({ category: z.enum(notificationCategories), enabled: z.boolean() }).strict();
+export const purchaseWithdrawSchema = z.object({
+  comment: z.string().trim().max(500, '撤销原因不能超过 500 个字符').optional(),
+  version: z.number().int().positive(),
+}).strict();

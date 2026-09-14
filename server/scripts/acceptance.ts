@@ -355,6 +355,50 @@ try {
   assert.equal(finalWeeks.find((week: any) => week.weekStart === previousWeek)?.purchasedCount, 1);
   console.log('PASS purchased lifecycle: active-queue removal plus cross-week archive and purchased retention');
 
+  {
+    const withdraw = (cookie: string, purchase: any, comment?: string) => request(`/purchases/${purchase.id}/withdraw`, cookie, { method: 'POST', body: JSON.stringify({ version: purchase.version, ...(comment === undefined ? {} : { comment }) }) });
+    const count = async (cookie: string) => (await json(await request('/purchases/tasks/summary', cookie))).procurementCount;
+    const recipients = (id: number) => system.db.prepare(`SELECT u.username,n.title FROM notifications n JOIN users u ON u.id=n.user_id WHERE n.object_type='purchase' AND n.object_id=? AND n.title IN ('采购申请已撤销','已通过的采购申请被撤销') ORDER BY u.username`).all(String(id)).map(row => ({ ...row }));
+    const normalWithdrawal = await decide(admin.cookie, await createPurchase(alice.cookie, '撤销普通已通过', 'normal'), 'approved');
+    assert.equal((await withdraw(bob.cookie, normalWithdrawal, '不再需要')).status, 403);
+    assert.equal((await withdraw(alice.cookie, normalWithdrawal)).status, 400);
+    assert.equal((await withdraw(alice.cookie, { ...normalWithdrawal, version: normalWithdrawal.version - 1 }, '不再需要')).status, 409);
+    const beforeNormal = await count(admin.cookie);
+    const beforeWeeks = (await json(await request('/purchases/catalog/normal/weeks', admin.cookie))).weeks;
+    const changed = event(aliceSocket, 'purchase:changed');
+    const withdrawnNormal = (await json(await withdraw(alice.cookie, normalWithdrawal, ' 不再需要 '))).purchase;
+    assert.equal(withdrawnNormal.status, 'withdrawn'); assert.equal(withdrawnNormal.version, normalWithdrawal.version + 1); assert(withdrawnNormal.withdrawnAt);
+    assert.equal((await changed).status, 'withdrawn');
+    assert.equal(await count(admin.cookie), beforeNormal - 1);
+    assert.deepEqual(recipients(normalWithdrawal.id), [{ username: 'admin', title: '已通过的采购申请被撤销' }, { username: 'teacher', title: '已通过的采购申请被撤销' }]);
+    assert.equal(system.db.prepare('SELECT * FROM purchase_weekly_entries WHERE purchase_id=?').all(normalWithdrawal.id).length, 1);
+    assert.equal((await json(await request('/purchases/catalog/normal', admin.cookie))).purchases.find((p: any) => p.id === normalWithdrawal.id)?.status, 'withdrawn');
+    const afterWeeks = (await json(await request('/purchases/catalog/normal/weeks', admin.cookie))).weeks;
+    assert.equal(afterWeeks.find((w: any) => w.weekStart === currentWeek).approvedCount, beforeWeeks.find((w: any) => w.weekStart === currentWeek).approvedCount - 1);
+    const dangerousWithdrawal = await decide(hazard.cookie, await createPurchase(alice.cookie, '撤销危险品已通过', 'normal', true), 'approved');
+    assert.equal((await withdraw(admin.cookie, dangerousWithdrawal, '不再需要')).status, 403);
+    const beforeHazard = await count(hazard.cookie);
+    await json(await withdraw(hazard.cookie, dangerousWithdrawal, '不再需要'));
+    assert.equal(await count(hazard.cookie), beforeHazard - 1);
+    assert.deepEqual(recipients(dangerousWithdrawal.id), [{ username: 'member-a', title: '采购申请已撤销' }, { username: 'teacher', title: '已通过的采购申请被撤销' }]);
+    const urgentWithdrawal = await decide(teacher.cookie, await createPurchase(alice.cookie, '撤销加急已通过', 'urgent'), 'approved');
+    const beforeUrgent = await count(teacher.cookie);
+    await json(await withdraw(teacher.cookie, urgentWithdrawal, '不再需要'));
+    assert.equal(await count(teacher.cookie), beforeUrgent - 1);
+    assert.deepEqual(recipients(urgentWithdrawal.id), [{ username: 'admin', title: '已通过的采购申请被撤销' }, { username: 'member-a', title: '采购申请已撤销' }]);
+    assert.equal((await withdraw(alice.cookie, purchasedNormal, '不再需要')).status, 409);
+    const ids = [normalWithdrawal.id, dangerousWithdrawal.id, urgentWithdrawal.id];
+    for (const path of ['/purchases/tasks/procurement', '/purchases/catalog/urgent', '/purchases/catalog/hazardous']) assert((await json(await request(path, teacher.cookie))).purchases.every((p: any) => !ids.includes(p.id)));
+    const withdrawalAudits = system.db.prepare(`SELECT actor_id,object_id,details_json FROM audit_logs WHERE action='purchase_withdraw_approved' ORDER BY id`).all() as Array<{ actor_id: number; object_id: string; details_json: string }>;
+    assert.equal(withdrawalAudits.length, 3);
+    assert.deepEqual(withdrawalAudits.map(a => a.actor_id), [alice.user.id, hazard.user.id, teacher.user.id]);
+    withdrawalAudits.forEach((audit, index) => {
+      assert.equal(audit.object_id, String(ids[index]));
+      assert.deepEqual(JSON.parse(audit.details_json), { fromStatus: 'approved', status: 'withdrawn', reason: '不再需要', selfWithdraw: index === 0 });
+    });
+    console.log('PASS approved withdrawal: permissions, reason, version, audit, recipients, realtime, queue counts and weekly retention');
+  }
+
   const beforeMessages = (await json(await request('/notifications', alice.cookie))).notifications.length;
   await json(await request('/notifications/preferences', alice.cookie, { method: 'PUT', body: JSON.stringify({ category: 'inventory_inbound', enabled: false }) }));
   await json(await request('/chemicals', bob.cookie, { method: 'POST', body: JSON.stringify({ name: '偏好屏蔽验证', specification: '1 瓶', inboundAt: new Date().toISOString(), cabinet: 'A', shelf: 5 }) }), 201);

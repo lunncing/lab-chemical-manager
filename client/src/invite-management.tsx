@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError } from './api.js';
 import type { CreatedRegistrationInvite, RegistrationInvite, RegistrationInviteStatus } from './types.js';
 import { ActionDialog } from './action-dialog.js';
+import { copyText, type ClipboardOutcome } from './clipboard.js';
 
 const formatTime = (value: string | null) => value ? new Intl.DateTimeFormat('zh-CN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value)) : '—';
 const messageOf = (error: unknown) => error instanceof ApiError ? error.message : '操作失败，请重试';
@@ -22,10 +23,14 @@ export async function revokeInvite(invite: RegistrationInvite): Promise<Registra
   return (await api<{ invite: RegistrationInvite }>(`/registration-invites/${invite.id}/revoke`, { method: 'POST', body: JSON.stringify({ version: invite.version }) })).invite;
 }
 
+export function inviteCopyMessage(outcome: ClipboardOutcome): string {
+  return outcome === 'failed' ? '复制失败，请手动选择邀请码复制' : '邀请码已复制';
+}
+
 export function GeneratedInviteNotice({ invite, onCopy }: { invite: CreatedRegistrationInvite; onCopy: () => void }) {
   return <section className="invite-reveal" aria-live="polite">
     <div><strong>邀请码已生成</strong><p>只显示本次，请立即复制</p></div>
-    <code>{invite.code}</code>
+    <code title="点击复制邀请码" role="button" tabIndex={0} onClick={onCopy} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onCopy(); } }}>{invite.code}</code>
     <p>过期时间：{formatTime(invite.expiresAt)}</p>
     <button type="button" className="primary" onClick={onCopy}>复制邀请码</button>
   </section>;
@@ -76,7 +81,10 @@ export function InviteManagementView({ revision, onChanged }: { revision: number
   }
   async function copy() {
     if (!revealed) return;
-    try { await navigator.clipboard.writeText(revealed.code); setMessage('邀请码已复制'); } catch { setError('复制失败，请手动复制邀请码'); }
+    setMessage(''); setError('');
+    const outcome = await copyText(revealed.code);
+    if (outcome === 'failed') setError(inviteCopyMessage(outcome));
+    else setMessage(inviteCopyMessage(outcome));
   }
 
   return <><header className="page-header"><div><p className="eyebrow">ACCESS / 注册</p><h1>邀请码管理</h1><p>生成一次性、7 天有效的成员注册链接凭证。完整邀请码只显示一次。</p></div><button type="button" className="primary" disabled={busy} onClick={generate}>{busy ? '生成中…' : '＋ 生成邀请码'}</button></header>
