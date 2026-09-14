@@ -202,6 +202,8 @@ npm start
 
 ## 更新版本
 
+完整步骤、备份与校验、升级后核对清单和回滚方法见：[`docs/UPGRADE.md`](docs/UPGRADE.md)。
+
 源码部署更新：
 
 ```powershell
