@@ -239,6 +239,10 @@ V1.10.0 当前验证结果：61 个测试文件、267/267 自动测试、TypeScr
 
 V1.10.0 验收补充：邀请码复制的明文 HTTP 局域网端到端验收由用户在被评审的候选实例上执行并确认通过（localhost 属于安全上下文，不能替代该验收）；七处历史证据行尾空格已规范化，第一轮的空白检查未通过状态已由第二轮 `git diff --check` 通过取代。
 
+## 许可证
+
+本项目以 **MIT** 许可发布，版权归 NoWr（柳毅）所有，见 [`LICENSE`](LICENSE)。分发包中包含的第三方组件（React、React DOM、Socket.IO 客户端等）同样为 MIT 许可，版权与版本清单见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+
 ## 目录
 
 ```text
