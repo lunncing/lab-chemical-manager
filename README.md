@@ -243,7 +243,9 @@ V1.10.0 验收补充：邀请码复制的明文 HTTP 局域网端到端验收由
 
 ## 许可证
 
-本项目以 **MIT** 许可发布，版权归 NoWr（柳毅）所有，见 [`LICENSE`](LICENSE)。分发包中包含的第三方组件（React、React DOM、Socket.IO 客户端等）同样为 MIT 许可，版权与版本清单见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+本版本中 NoWr（柳毅）持有版权的Web、服务端、共享库及文档采用 [MIT + No Capture License（MITNC-1.1）](LICENSE)。NC 指 No Capture，不是禁止商用。具体授权范围及例外以许可全文为准。
+
+此前按 MIT 发布的版本保留原许可。分发本版本时请随附 `LICENSE` 和[第三方声明](THIRD_PARTY_NOTICES.md)。第三方组件及外部资料仍适用各自的条款。
 
 ## 目录
 

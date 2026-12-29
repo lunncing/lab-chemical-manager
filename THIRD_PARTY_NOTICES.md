@@ -1,6 +1,6 @@
 # 第三方组件与许可
 
-本软件以 **MIT** 许可发布，见 [`LICENSE`](LICENSE)。分发包（Release 中的 `windows-deploy` 部署包，以及其中的 `client/dist` 构建产物）包含或依赖以下第三方组件，它们同样使用 MIT 许可。本文件汇总其版权与许可，供分发时随附。
+本版本自有代码采用 [MIT + No Capture License（MITNC-1.1）](LICENSE)。本声明列出 Web 和服务端的主要第三方组件。下列版权声明、许可正文和各组件自带的许可文件继续适用，不因项目许可变更而改变。
 
 ## 一、已打包进浏览器产物（`client/dist`）
 
