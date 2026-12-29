@@ -2,7 +2,7 @@
   "name": "lab-chemical-manager-v1",
   "version": "1.10.2",
   "private": true,
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
